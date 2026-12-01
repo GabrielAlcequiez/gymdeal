@@ -30,18 +30,35 @@ modules/<nombre>/
   *.test.ts       tests "HU-XX EYY ..." (uno por escenario)
 ```
 
-### Módulos previstos
-| Módulo | Historias | Responsabilidad |
+### Módulos
+| Módulo | Historias | Responsabilidad | Depende de |
+|---|---|---|---|
+| identity | HU-01, HU-02 | gimnasios (tenants), usuarios, verificación, login, recepcionistas, middleware de auth | — |
+| plans | HU-03 | planes de membresía en DOP | identity (auth) |
+| members | HU-04 | socios, código de check-in, búsqueda | memberships |
+| memberships | HU-04, HU-05, HU-06 | vigencia, ledger de eventos, semáforo (`statusOf`), reversión y ajuste manual | — |
+| shifts | HU-05, HU-07 | abrir turno, requerir turno para cobrar, listar turnos | — |
+| payments | HU-05, HU-06, HU-07 | cobros, anulaciones, ajuste de vencimiento, comprobante, consulta de ingresos | identity, plans, members, memberships, shifts |
+| checkin | HU-09 | validación de acceso con semáforo y asistencia | members |
+| reports | HU-07 | ingresos filtrables (solo dueño) | payments |
+| cashup | HU-08 | cierre de turno: efectivo declarado vs. esperado | shifts, payments |
+| dashboard | HU-10 | KPIs y cartera de socios (solo dueño) | members, payments, checkin |
+
+`cashup` existe para evitar una dependencia circular: `payments` necesita `shifts` (cobrar exige turno) y el cierre necesita los totales de `payments`; `cashup` orquesta a ambos.
+
+### Ledger de vigencia
+Cada cambio de vigencia es un evento en `membership_events` (`PAYMENT` o `ADJUSTMENT`) con fecha anterior y nueva.
+- **Pago:** si la membresía venció (o no existe) cuenta desde hoy; si está vigente suma los días a su vencimiento actual.
+- **Anulación:** solo se puede revertir el último evento vigente del socio (regla LIFO); pagos o ajustes posteriores lo bloquean.
+- **Ajuste manual:** deja auditoría (motivo, quién, antes/después) y no crea ingresos.
+
+### Visibilidad por rol
+| | Dueño | Recepción |
 |---|---|---|
-| identity | HU-01, HU-02 | gimnasios (tenants), usuarios, verificación, login, recepcionistas |
-| plans | HU-03 | planes de membresía en DOP |
-| members | HU-04 | socios, código de check-in, búsqueda |
-| memberships | HU-05, HU-06 | vigencia, ledger de eventos, semáforo (`statusOf`), ajuste manual |
-| shifts | HU-05, HU-08 | iniciar turno, cierre de caja |
-| payments | HU-05, HU-06 | cobros, anulaciones, comprobante |
-| checkin | HU-09 | validación de acceso y asistencia |
-| reports | HU-07 | ingresos filtrables |
-| dashboard | HU-10 | KPIs y cartera |
+| Socios, cobros, check-in, historial de pagos, planes (lectura) | ✅ | ✅ |
+| Anular pagos, ajustar vencimiento, editar planes, gestionar usuarios | ✅ | ❌ 403 |
+| Dashboard, reporte de ingresos | ✅ | ❌ 403 |
+| Cierre de turno | ve esperado, diferencia y estado de todos | cierra el suyo; ve solo fecha, hora y monto declarado |
 
 ## Reglas de dominio compartidas
 - **Moneda:** enteros en centavos de DOP; los pagos guardan copia del precio y del nombre del plan.

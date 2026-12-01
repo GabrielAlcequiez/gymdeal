@@ -6,6 +6,14 @@ import { useAuth } from '../../shared/auth.tsx';
 import { useAction } from '../../shared/hooks.ts';
 import { Alert, Button, Card, ErrorAlert, Field } from '../../shared/ui.tsx';
 
+const DEMO_PASSWORD = 'Demo1234';
+const DEMO_ACCOUNTS = [
+  { label: 'Dueño · Power Gym', email: 'dueno@powergym.do' },
+  { label: 'Recepción · Ana', email: 'ana@powergym.do' },
+  { label: 'Recepción · Luis', email: 'luis@powergym.do' },
+  { label: 'Dueño · Iron House', email: 'dueno@ironhouse.do' },
+];
+
 export function LoginPage() {
   const { me, signIn } = useAuth();
   const navigate = useNavigate();
@@ -13,8 +21,8 @@ export function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [resent, setResent] = useState(false);
 
-  const login = useAction(async () => {
-    const res = await api<{ token: string }>('/auth/login', { body: form });
+  const login = useAction(async (creds: { email: string; password: string }) => {
+    const res = await api<{ token: string }>('/auth/login', { body: creds });
     const user = await signIn(res.token);
     const from = (location.state as { from?: string } | null)?.from;
     navigate(user.mustChangePassword ? '/cambiar-contrasena' : (from ?? '/'), { replace: true });
@@ -29,7 +37,12 @@ export function LoginPage() {
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     setResent(false);
-    void login.run();
+    void login.run(form);
+  };
+  const quickLogin = (creds: { email: string; password: string }) => {
+    setForm(creds);
+    setResent(false);
+    void login.run(creds);
   };
   const unverified = login.error?.code === 'EMAIL_NOT_VERIFIED';
   return (
@@ -69,6 +82,18 @@ export function LoginPage() {
       <p className="muted">
         ¿Aún no tienes cuenta? <Link to="/registro">Registra tu gimnasio</Link>
       </p>
+      {import.meta.env.DEV && (
+        <div style={{ borderTop: '1px solid var(--line)', paddingTop: '0.75rem' }}>
+          <small className="muted">Acceso rápido (solo desarrollo · después de `npm run seed`)</small>
+          <div className="row" style={{ marginTop: '0.4rem' }}>
+            {DEMO_ACCOUNTS.map((a) => (
+              <Button key={a.email} type="button" variant="secondary" onClick={() => quickLogin({ email: a.email, password: DEMO_PASSWORD })}>
+                {a.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
     </Card>
   );
 }

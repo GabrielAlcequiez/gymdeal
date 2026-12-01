@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
     "scenarios": "node scripts/scenarios.ts",
-    "scenarios:check": "node scripts/scenarios.ts --check"
+    "scenarios:check": "node scripts/scenarios.ts --check",
+    "seed": "npm run seed -w server",
+    "demo": "npm run seed -w server && npm run dev"
   },
   "engines": {
     "node": ">=24"
