@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 20/96 escenarios.**
+**Cobertura: 31/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -39,23 +39,23 @@
 | E12 | ✅ | reactivación de recepcionista dentro del límite del plan | `server/src/modules/identity/recepcion.test.ts` |
 | E13 | ✅ | el dueño no puede desactivarse a sí mismo | `server/src/modules/identity/recepcion.test.ts` |
 
-## HU-03 · GYM-12 · Configuración de Planes de Membresía (0/13)
+## HU-03 · GYM-12 · Configuración de Planes de Membresía (11/13)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
+| E01 | ✅ | creación de plan exitosa: queda disponible de inmediato para recepción | `server/src/modules/plans/plans.test.ts` |
 | E02 | ❌ | sin cobertura | |
 | E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
-| E07 | ❌ | sin cobertura | |
-| E08 | ❌ | sin cobertura | |
-| E09 | ❌ | sin cobertura | |
-| E10 | ❌ | sin cobertura | |
-| E11 | ❌ | sin cobertura | |
-| E12 | ❌ | sin cobertura | |
-| E13 | ❌ | sin cobertura | |
+| E04 | ✅ | reactivación de un plan inactivo vuelve a mostrarse a recepción | `server/src/modules/plans/plans.test.ts` |
+| E05 | ✅ | campos obligatorios vacíos al guardar un plan | `server/src/modules/plans/plans.test.ts` |
+| E06 | ✅ | precio inválido: cero, negativo o no numérico | `server/src/modules/plans/plans.test.ts` |
+| E07 | ✅ | duración inválida: menor a 1, decimal o texto | `server/src/modules/plans/plans.test.ts` |
+| E08 | ✅ | prevención de planes duplicados en el mismo gimnasio | `server/src/modules/plans/plans.test.ts` |
+| E09 | ✅ | duplicado con distinto formato (mayúsculas o espacios) | `server/src/modules/plans/plans.test.ts` |
+| E10 | ✅ | la recepción solo ve planes activos en lectura: no puede crear, editar ni desactivar | `server/src/modules/plans/plans.test.ts` |
+| E11 | ✅ | el mismo nombre de plan en distintos gimnasios no genera conflicto | `server/src/modules/plans/plans.test.ts` |
+| E12 | ✅ | aislamiento: un dueño no ve ni modifica planes de otro gimnasio | `server/src/modules/plans/plans.test.ts` |
+| E13 | ✅ | ante caída de red al guardar no pierde lo escrito y permite reintentar | `client/src/modules/plans/PlansPage.test.tsx` |
 
 ## HU-04 · GYM-13 · Registro y Consulta Rápida de Socios (0/13)
 
