@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 85/96 escenarios.**
+**Cobertura: 91/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -139,13 +139,13 @@
 | E07 | ✅ | con el campo vacío o solo espacios no consulta nada y mantiene el foco | `client/src/modules/checkin/CheckinPage.test.tsx` |
 | E08 | ✅ | lecturas seguidas del mismo socio no duplican la asistencia | `server/src/modules/checkin/checkin.test.ts` |
 
-## HU-10 · GYM-18 · Panel de Métricas Clave (KPIs) (0/6)
+## HU-10 · GYM-18 · Panel de Métricas Clave (KPIs) (6/6)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
+| E01 | ✅ | muestra las 4 tarjetas con sus valores | `client/src/modules/dashboard/DashboardPage.test.tsx` |
+| E02 | ✅ | listado de cartera filtrable por estado o búsqueda, con teléfono, plan y días | `server/src/modules/dashboard/dashboard.test.ts` |
+| E03 | ✅ | Ventas del Mes suma solo pagos válidos del mes calendario actual | `server/src/modules/dashboard/dashboard.test.ts` |
+| E04 | ✅ | Check-ins del Día cuenta solo accesos permitidos y se reinicia a las 00:00 locales | `server/src/modules/dashboard/dashboard.test.ts` |
+| E05 | ✅ | al tocar la tarjeta de morosos filtra el listado en Rojo | `client/src/modules/dashboard/DashboardPage.test.tsx` |
+| E06 | ✅ | gimnasio sin datos: tarjetas en 0, RD$0.00 y mensaje de socios vacío | `client/src/modules/dashboard/DashboardPage.test.tsx` |
