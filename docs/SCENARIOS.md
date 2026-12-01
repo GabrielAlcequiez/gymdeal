@@ -1,0 +1,151 @@
+# Matriz de escenarios → pruebas
+
+> Generado por `npm run scenarios`. No editar a mano.
+**Cobertura: 0/96 escenarios.**
+
+
+## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (0/12)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+| E08 | ❌ | sin cobertura | |
+| E09 | ❌ | sin cobertura | |
+| E10 | ❌ | sin cobertura | |
+| E11 | ❌ | sin cobertura | |
+| E12 | ❌ | sin cobertura | |
+
+## HU-02 · GYM-11 · Gestión de Cuentas de Recepción y Restricción de Permisos (0/13)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+| E08 | ❌ | sin cobertura | |
+| E09 | ❌ | sin cobertura | |
+| E10 | ❌ | sin cobertura | |
+| E11 | ❌ | sin cobertura | |
+| E12 | ❌ | sin cobertura | |
+| E13 | ❌ | sin cobertura | |
+
+## HU-03 · GYM-12 · Configuración de Planes de Membresía (0/13)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+| E08 | ❌ | sin cobertura | |
+| E09 | ❌ | sin cobertura | |
+| E10 | ❌ | sin cobertura | |
+| E11 | ❌ | sin cobertura | |
+| E12 | ❌ | sin cobertura | |
+| E13 | ❌ | sin cobertura | |
+
+## HU-04 · GYM-13 · Registro y Consulta Rápida de Socios (0/13)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+| E08 | ❌ | sin cobertura | |
+| E09 | ❌ | sin cobertura | |
+| E10 | ❌ | sin cobertura | |
+| E11 | ❌ | sin cobertura | |
+| E12 | ❌ | sin cobertura | |
+| E13 | ❌ | sin cobertura | |
+
+## HU-05 · GYM-14 · Registro de Pagos y Actualización Automática de Vigencia (0/8)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+| E08 | ❌ | sin cobertura | |
+
+## HU-06 · GYM-16 · Corrección y Anulación Exclusiva de Pagos (0/7)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+
+## HU-07 · GYM-17 · Reporte Filtrable de Ingresos (0/8)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+| E08 | ❌ | sin cobertura | |
+
+## HU-08 · GYM-19 · Declaración de Cierre de Turno (0/8)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+| E08 | ❌ | sin cobertura | |
+
+## HU-09 · GYM-15 · Validación de Acceso Exprés con Semáforo (0/8)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |
+| E07 | ❌ | sin cobertura | |
+| E08 | ❌ | sin cobertura | |
+
+## HU-10 · GYM-18 · Panel de Métricas Clave (KPIs) (0/6)
+
+| # | Estado | Escenario | Prueba |
+|---|---|---|---|
+| E01 | ❌ | sin cobertura | |
+| E02 | ❌ | sin cobertura | |
+| E03 | ❌ | sin cobertura | |
+| E04 | ❌ | sin cobertura | |
+| E05 | ❌ | sin cobertura | |
+| E06 | ❌ | sin cobertura | |

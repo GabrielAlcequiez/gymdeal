@@ -1,0 +1,12 @@
+{
+  "HU-01": { "jira": "GYM-10", "title": "Registro Self-Service y Activación del Gimnasio", "count": 12 },
+  "HU-02": { "jira": "GYM-11", "title": "Gestión de Cuentas de Recepción y Restricción de Permisos", "count": 13 },
+  "HU-03": { "jira": "GYM-12", "title": "Configuración de Planes de Membresía", "count": 13 },
+  "HU-04": { "jira": "GYM-13", "title": "Registro y Consulta Rápida de Socios", "count": 13 },
+  "HU-05": { "jira": "GYM-14", "title": "Registro de Pagos y Actualización Automática de Vigencia", "count": 8 },
+  "HU-06": { "jira": "GYM-16", "title": "Corrección y Anulación Exclusiva de Pagos", "count": 7 },
+  "HU-07": { "jira": "GYM-17", "title": "Reporte Filtrable de Ingresos", "count": 8 },
+  "HU-08": { "jira": "GYM-19", "title": "Declaración de Cierre de Turno", "count": 8 },
+  "HU-09": { "jira": "GYM-15", "title": "Validación de Acceso Exprés con Semáforo", "count": 8 },
+  "HU-10": { "jira": "GYM-18", "title": "Panel de Métricas Clave (KPIs)", "count": 6 }
+}
