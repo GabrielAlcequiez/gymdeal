@@ -12,6 +12,7 @@ import type { Clock } from './shared/time/clock.ts';
 import { errorHandler, notFound } from './shared/errors/index.ts';
 import type { AppContext } from './shared/context.ts';
 import { fileURLToPath } from 'node:url';
+import { createIdentityModule, migrations as identityMigrations } from './modules/identity/index.ts';
 
 export interface CreateAppOptions {
   db?: Db;
@@ -36,11 +37,14 @@ export function createApp(opts: CreateAppOptions = {}): App {
   const mailer = createMailer(db, clock, config);
   const ctx: AppContext = { db, clock, mailer, config };
 
-  // Migraciones: primero el kernel, luego cada módulo (en orden de dependencia).
+  // --- módulos, en orden de dependencia (se agregan en cada rama de historia) ---
+  const identity = createIdentityModule(ctx);
+
+  // Migraciones: primero el kernel, luego cada módulo en el mismo orden.
   const migrations: MigrationSource[] = [
     { module: 'shared', dir: fileURLToPath(new URL('./shared/migrations', import.meta.url)) },
+    identityMigrations,
   ];
-  // --- módulos (se agregan en cada rama de historia) ---
   runMigrations(db, migrations);
 
   const app = express();
@@ -58,6 +62,8 @@ export function createApp(opts: CreateAppOptions = {}): App {
       res.json({ emails: mailer.list({ to, limit: 100 }) });
     });
   }
+
+  app.use('/api', identity.router);
 
   app.use('/api', (_req, _res, next) => next(notFound('Ruta no encontrada', 'ROUTE_NOT_FOUND')));
   app.use(errorHandler);
