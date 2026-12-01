@@ -19,6 +19,7 @@ import { createMembersModule, migrations as membersMigrations } from './modules/
 import { createShiftsModule, migrations as shiftsMigrations } from './modules/shifts/index.ts';
 import { createPaymentsModule, migrations as paymentsMigrations } from './modules/payments/index.ts';
 import { createCheckinModule, migrations as checkinMigrations } from './modules/checkin/index.ts';
+import { createReportsModule } from './modules/reports/index.ts';
 
 export interface CreateAppOptions {
   db?: Db;
@@ -52,6 +53,7 @@ export function createApp(opts: CreateAppOptions = {}): App {
   const shifts = createShiftsModule(ctx, identity.auth);
   const payments = createPaymentsModule(ctx, identity.auth, { identity, plans, members, memberships, shifts });
   const checkin = createCheckinModule(ctx, identity.auth, members);
+  const reports = createReportsModule(ctx, identity.auth, payments);
 
   // Migraciones: primero el kernel, luego cada módulo en el mismo orden.
   const migrations: MigrationSource[] = [
@@ -88,6 +90,7 @@ export function createApp(opts: CreateAppOptions = {}): App {
   app.use('/api', shifts.router);
   app.use('/api', payments.router);
   app.use('/api', checkin.router);
+  app.use('/api', reports.router);
 
   app.use('/api', (_req, _res, next) => next(notFound('Ruta no encontrada', 'ROUTE_NOT_FOUND')));
   app.use(errorHandler);

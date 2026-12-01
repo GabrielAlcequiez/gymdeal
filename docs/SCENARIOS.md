@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 69/96 escenarios.**
+**Cobertura: 77/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -100,18 +100,18 @@
 | E06 | ✅ | un pago anulado se distingue y muestra quién, cuándo y por qué, sin opción de volver a anular | `client/src/modules/payments/PaymentHistoryPage.test.tsx` |
 | E07 | ✅ | regla LIFO: no se puede anular un pago antiguo si hay pagos posteriores | `server/src/modules/payments/anulaciones.test.ts` |
 
-## HU-07 · GYM-17 · Reporte Filtrable de Ingresos (0/8)
+## HU-07 · GYM-17 · Reporte Filtrable de Ingresos (8/8)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
-| E07 | ❌ | sin cobertura | |
-| E08 | ❌ | sin cobertura | |
+| E01 | ✅ | auditoría de turno: hoy + un recepcionista muestra sus cobros y totales por método | `server/src/modules/reports/reports.test.ts` |
+| E02 | ✅ | filtrar ingresos por rango de fechas (límites inclusivos en hora local) | `server/src/modules/reports/reports.test.ts` |
+| E03 | ✅ | filtrar por método de pago | `server/src/modules/reports/reports.test.ts` |
+| E04 | ✅ | consultar ingresos por turno | `server/src/modules/reports/reports.test.ts` |
+| E05 | ✅ | consultar ingresos de un empleado | `server/src/modules/reports/reports.test.ts` |
+| E06 | ✅ | sin pagos informa que no hay registros y muestra RD$0 | `client/src/modules/reports/ReportsPage.test.tsx` |
+| E07 | ✅ | los pagos anulados no se suman al total del reporte | `server/src/modules/reports/reports.test.ts` |
+| E08 | ✅ | el total general es la suma de los subtotales de efectivo y transferencia | `server/src/modules/reports/reports.test.ts` |
 
 ## HU-08 · GYM-19 · Declaración de Cierre de Turno (0/8)
 

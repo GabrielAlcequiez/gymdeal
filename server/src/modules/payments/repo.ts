@@ -44,6 +44,42 @@ export const listPayments = (db: Db, gymId: number, memberId: number | undefined
     limit,
   );
 
+export interface IncomeFilters {
+  /** Instante UTC inclusivo / exclusivo; null = sin límite. */
+  fromUtc: string | null;
+  toUtc: string | null;
+  userId?: number;
+  method?: 'EFECTIVO' | 'TRANSFERENCIA';
+  shiftId?: number;
+}
+
+/** Pagos VÁLIDOS (los anulados nunca cuentan como ingreso) que cumplen los filtros. */
+export function queryIncome(db: Db, gymId: number, f: IncomeFilters) {
+  const where = ["gym_id = ?", "status = 'ACTIVO'"];
+  const params: (string | number)[] = [gymId];
+  if (f.fromUtc) {
+    where.push('created_at >= ?');
+    params.push(f.fromUtc);
+  }
+  if (f.toUtc) {
+    where.push('created_at < ?');
+    params.push(f.toUtc);
+  }
+  if (f.userId) {
+    where.push('created_by = ?');
+    params.push(f.userId);
+  }
+  if (f.method) {
+    where.push('method = ?');
+    params.push(f.method);
+  }
+  if (f.shiftId) {
+    where.push('shift_id = ?');
+    params.push(f.shiftId);
+  }
+  return all<PaymentRow>(db, `SELECT * FROM payments WHERE ${where.join(' AND ')} ORDER BY created_at DESC, id DESC`, ...params);
+}
+
 export function insertPayment(
   db: Db,
   p: {

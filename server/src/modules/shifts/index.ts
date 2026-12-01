@@ -11,8 +11,8 @@ export const migrations = migrationsOf('shifts', import.meta.url);
 export function createShiftsModule(ctx: AppContext, auth: Auth) {
   const svc = createShiftsService(ctx);
   return {
-    router: createShiftsRouter(svc, auth),
-    api: { requireOpenShiftId: svc.requireOpenShiftId, current: svc.current },
+    router: createShiftsRouter(ctx, svc, auth),
+    api: { requireOpenShiftId: svc.requireOpenShiftId, current: svc.current, listBetween: svc.listBetween },
   };
 }
 
