@@ -21,6 +21,7 @@ import { createPaymentsModule, migrations as paymentsMigrations } from './module
 import { createCheckinModule, migrations as checkinMigrations } from './modules/checkin/index.ts';
 import { createReportsModule } from './modules/reports/index.ts';
 import { createCashupModule } from './modules/cashup/index.ts';
+import { createDashboardModule } from './modules/dashboard/index.ts';
 
 export interface CreateAppOptions {
   db?: Db;
@@ -56,6 +57,7 @@ export function createApp(opts: CreateAppOptions = {}): App {
   const checkin = createCheckinModule(ctx, identity.auth, members);
   const reports = createReportsModule(ctx, identity.auth, payments);
   const cashup = createCashupModule(ctx, identity.auth, { shifts, payments });
+  const dashboard = createDashboardModule(ctx, identity.auth, { members, payments, checkin });
 
   // Migraciones: primero el kernel, luego cada módulo en el mismo orden.
   const migrations: MigrationSource[] = [
@@ -94,6 +96,7 @@ export function createApp(opts: CreateAppOptions = {}): App {
   app.use('/api', checkin.router);
   app.use('/api', reports.router);
   app.use('/api', cashup.router);
+  app.use('/api', dashboard.router);
 
   app.use('/api', (_req, _res, next) => next(notFound('Ruta no encontrada', 'ROUTE_NOT_FOUND')));
   app.use(errorHandler);

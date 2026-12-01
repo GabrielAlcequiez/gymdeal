@@ -13,7 +13,7 @@ export function createMembersModule(ctx: AppContext, auth: Auth, memberships: Me
   const svc = createMembersService(ctx, memberships.api);
   return {
     router: createMembersRouter(svc, auth),
-    api: { getMember: svc.get, findForCheckin: svc.findForCheckin },
+    api: { getMember: svc.get, findForCheckin: svc.findForCheckin, searchMembers: svc.search },
   };
 }
 

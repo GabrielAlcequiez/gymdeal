@@ -1,4 +1,4 @@
-import { NavLink, useRoutes } from 'react-router-dom';
+import { Link, Navigate, NavLink, useRoutes } from 'react-router-dom';
 import { useAuth } from '../shared/auth.tsx';
 import type { ClientModule, NavItem } from '../shared/module.ts';
 import { Button, Card } from '../shared/ui.tsx';
@@ -10,12 +10,14 @@ import { paymentsModule } from '../modules/payments/index.tsx';
 import { checkinModule } from '../modules/checkin/index.tsx';
 import { reportsModule } from '../modules/reports/index.tsx';
 import { cashupModule } from '../modules/cashup/index.tsx';
+import { dashboardModule } from '../modules/dashboard/index.tsx';
 
 /**
  * Módulos del cliente, en orden. Cada rama de historia agrega el suyo aquí;
  * el resto de la app no cambia.
  */
 const modules: ClientModule[] = [
+  dashboardModule,
   identityModule,
   plansModule,
   membersModule,
@@ -26,11 +28,18 @@ const modules: ClientModule[] = [
   cashupModule,
 ];
 
+/** Portada: el dueño aterriza en el dashboard y la recepción en el check-in. */
 function Home() {
-  const { me } = useAuth();
+  const { me, loading } = useAuth();
+  if (loading) return <p className="muted center">Cargando…</p>;
+  if (me) return <Navigate to={me.role === 'OWNER' ? '/dashboard' : '/checkin'} replace />;
   return (
     <Card title="GymDeal">
-      <p className="muted">{me ? `Hola, ${me.name}.` : 'Gestión de socios, cobros y accesos para gimnasios.'}</p>
+      <p className="muted">Gestión de socios, cobros y accesos para gimnasios.</p>
+      <div className="row">
+        <Link to="/registro">Registra tu gimnasio</Link>
+        <Link to="/login">Inicia sesión</Link>
+      </div>
     </Card>
   );
 }
