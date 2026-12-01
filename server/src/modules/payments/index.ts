@@ -29,6 +29,9 @@ export function createPaymentsModule(ctx: AppContext, auth: Auth, d: PaymentsDep
     stateOf: d.memberships.api.stateOf,
     extend: d.memberships.api.extend,
     getGymName: (gymId) => d.identity.api.getGym(gymId).name,
+    revertPayment: d.memberships.api.revertPayment,
+    adjust: d.memberships.api.adjust,
+    events: d.memberships.api.events,
   });
   return { router: createPaymentsRouter(svc, auth), api: { listPayments: svc.list } };
 }

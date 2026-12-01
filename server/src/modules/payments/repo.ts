@@ -89,5 +89,18 @@ export function insertPayment(
 export const setExpiry = (db: Db, id: number, before: string | null, after: string) =>
   run(db, 'UPDATE payments SET expires_before = ?, expires_after = ? WHERE id = ?', before, after, id);
 
-export const setReceipt = (db: Db, id: number, status: 'ENVIADO' | 'FALLIDO', error: string | null) =>
+/** Anulación (soft): el pago se conserva con quién, cuándo y por qué se anuló. */
+export const markVoided = (db: Db, id: number, at: string, userId: number, userName: string, reason: string) =>
+  run(
+    db,
+    `UPDATE payments SET status = 'ANULADO', voided_at = ?, voided_by = ?, voided_by_name = ?, void_reason = ?
+     WHERE id = ? AND status = 'ACTIVO'`,
+    at,
+    userId,
+    userName,
+    reason,
+    id,
+  );
+
+export const setReceipt =(db: Db, id: number, status: 'ENVIADO' | 'FALLIDO', error: string | null) =>
   run(db, 'UPDATE payments SET receipt_status = ?, receipt_error = ? WHERE id = ?', status, error, id);

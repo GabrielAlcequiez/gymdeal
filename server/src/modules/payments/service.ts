@@ -1,5 +1,5 @@
 import { tx } from '../../shared/db/index.ts';
-import { validationError } from '../../shared/errors/index.ts';
+import { AppError, notFound, validationError } from '../../shared/errors/index.ts';
 import { formatDate, formatDop } from '../../shared/format/index.ts';
 import type { AppContext } from '../../shared/context.ts';
 import type { MembershipState } from '../memberships/index.ts';
@@ -66,6 +66,18 @@ export interface PaymentsDeps {
     p: { days: number; planId: number; planName: string; paymentId: number; userId: number; userName: string },
   ): { expiresBefore: string | null; expiresAfter: string };
   getGymName(gymId: number): string;
+  revertPayment(
+    gymId: number,
+    memberId: number,
+    paymentId: number,
+    p: { userId: number; reason: string; userName: string },
+  ): { expiresOn: string | null };
+  adjust(
+    gymId: number,
+    memberId: number,
+    p: { expiresOn: string; reason: string; userId: number; userName: string },
+  ): { expiresBefore: string | null; expiresAfter: string };
+  events(gymId: number, memberId: number): unknown[];
 }
 
 export interface CreatePaymentResult {
@@ -158,7 +170,45 @@ export function createPaymentsService(ctx: AppContext, deps: PaymentsDeps) {
   const list = (gymId: number, memberId: number | undefined, limit: number): PaymentView[] =>
     repo.listPayments(db, gymId, memberId, limit).map(paymentView);
 
-  return { create, list };
+  /**
+   * Anula un pago (solo dueño): conserva el registro, revierte la vigencia y deja auditoría.
+   * Nunca borra físicamente; el monto deja de contarse en los ingresos.
+   */
+  function voidPayment(session: { gymId: number; userId: number; name: string }, paymentId: number, reason: string) {
+    const row = repo.findPayment(db, session.gymId, paymentId);
+    if (!row) throw notFound('Pago no encontrado', 'PAYMENT_NOT_FOUND');
+    if (row.status === 'ANULADO') {
+      throw new AppError(409, 'PAYMENT_ALREADY_VOIDED', 'Este pago ya fue anulado y no puede modificarse.');
+    }
+    tx(db, () => {
+      deps.revertPayment(session.gymId, row.member_id, row.id, { userId: session.userId, userName: session.name, reason });
+      repo.markVoided(db, row.id, clock.now().toISOString(), session.userId, session.name, reason);
+    });
+    return {
+      payment: paymentView(repo.findPayment(db, session.gymId, paymentId)!),
+      membership: deps.stateOf(session.gymId, row.member_id),
+    };
+  }
+
+  /** Ajuste manual de vigencia (solo dueño). No crea ni modifica pagos ni caja. */
+  function adjustExpiry(
+    session: { gymId: number; userId: number; name: string },
+    memberId: number,
+    input: { expiresOn: string; reason: string },
+  ) {
+    deps.getMember(session.gymId, memberId); // 404 si el socio no es de este gimnasio
+    const change = tx(db, () =>
+      deps.adjust(session.gymId, memberId, { ...input, userId: session.userId, userName: session.name }),
+    );
+    return { change, membership: deps.stateOf(session.gymId, memberId) };
+  }
+
+  function membershipEvents(gymId: number, memberId: number) {
+    deps.getMember(gymId, memberId);
+    return deps.events(gymId, memberId);
+  }
+
+  return { create, list, voidPayment, adjustExpiry, membershipEvents };
 }
 
 export type PaymentsService = ReturnType<typeof createPaymentsService>;
