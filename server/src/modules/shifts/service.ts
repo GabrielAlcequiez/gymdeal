@@ -1,5 +1,6 @@
 import { AppError } from '../../shared/errors/index.ts';
 import type { AppContext } from '../../shared/context.ts';
+import { dayEndUtc, dayStartUtc } from '../../shared/time/clock.ts';
 import * as repo from './repo.ts';
 
 export interface ShiftView {
@@ -43,7 +44,12 @@ export function createShiftsService(ctx: AppContext) {
     return s.id;
   }
 
-  return { current, open, requireOpenShiftId };
+  /** Turnos abiertos entre dos fechas locales (inclusivas), más recientes primero. */
+  function listBetween(gymId: number, fromDate: string, toDate: string): ShiftView[] {
+    return repo.listShiftsOpenedBetween(db, gymId, dayStartUtc(fromDate), dayEndUtc(toDate)).map(shiftView);
+  }
+
+  return { current, open, requireOpenShiftId, listBetween };
 }
 
 export type ShiftsService = ReturnType<typeof createShiftsService>;
