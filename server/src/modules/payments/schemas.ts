@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidDate } from '../../shared/time/clock.ts';
 
 const idField = (msg: string) =>
   z
@@ -23,7 +24,26 @@ export const paymentSchema = z.object({
 
 export type PaymentInput = z.infer<typeof paymentSchema>;
 
-export const listQuerySchema = z.object({
+export const MIN_REASON = 10;
+
+/** Motivo obligatorio y descriptivo: sin espacios en blanco y de al menos 10 caracteres. */
+const reasonField = z
+  .string({ error: 'El motivo es obligatorio' })
+  .trim()
+  .min(1, 'El motivo es obligatorio')
+  .min(MIN_REASON, `El motivo debe ser descriptivo (mínimo ${MIN_REASON} caracteres)`);
+
+export const voidSchema = z.object({ reason: reasonField });
+
+export const adjustSchema = z.object({
+  expiresOn: z
+    .string({ error: 'La nueva fecha de vencimiento es obligatoria' })
+    .trim()
+    .refine(isValidDate, { message: 'Ingresa una fecha válida (AAAA-MM-DD)' }),
+  reason: reasonField,
+});
+
+export const listQuerySchema =z.object({
   memberId: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });

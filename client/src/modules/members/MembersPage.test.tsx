@@ -3,6 +3,9 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MembersPage } from './MembersPage.tsx';
 
+const auth = vi.hoisted(() => ({ role: 'RECEPCION' as 'OWNER' | 'RECEPCION' }));
+vi.mock('../../shared/auth.tsx', () => ({ useAuth: () => ({ me: { role: auth.role, name: 'X' } }) }));
+
 const member = {
   id: 1,
   fullName: 'José Pérez',
@@ -58,6 +61,18 @@ describe('MembersPage', () => {
     expect(screen.getByLabelText('Nombre completo')).toHaveValue('Luis Gómez');
     expect(screen.getByLabelText('Teléfono')).toHaveValue('809-555-4321');
     expect(screen.getByRole('button', { name: 'Guardar socio' })).toBeEnabled();
+  });
+
+  it('solo el dueño ve "Ajustar vencimiento"; la recepción no', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json({ members: [member] }));
+    auth.role = 'RECEPCION';
+    const first = render(<MembersPage />);
+    await screen.findByText('José Pérez');
+    expect(screen.queryByRole('button', { name: 'Ajustar vencimiento' })).not.toBeInTheDocument();
+    first.unmount();
+    auth.role = 'OWNER';
+    render(<MembersPage />);
+    expect(await screen.findByRole('button', { name: 'Ajustar vencimiento' })).toBeInTheDocument();
   });
 
   it('un documento repetido muestra el perfil del socio existente', async () => {

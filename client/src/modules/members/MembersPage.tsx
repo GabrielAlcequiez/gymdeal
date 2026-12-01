@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api, ApiError } from '../../shared/api.ts';
+import { useAuth } from '../../shared/auth.tsx';
+import { AdjustExpiryForm } from './AdjustExpiryForm.tsx';
 import { dateLabel } from '../../shared/format.ts';
 import { useAction } from '../../shared/hooks.ts';
 import { Alert, Button, Card, Empty, ErrorAlert, Field, LightBadge, Select } from '../../shared/ui.tsx';
@@ -23,6 +25,9 @@ const emptyForm = { fullName: '', document: '', email: '', phone: '' };
 
 /** Registro y consulta rápida de socios (dueño y recepción). */
 export function MembersPage() {
+  const { me } = useAuth();
+  const isOwner = me?.role === 'OWNER';
+  const [adjusting, setAdjusting] = useState<number | null>(null);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [members, setMembers] = useState<Member[] | null>(null);
@@ -141,22 +146,48 @@ export function MembersPage() {
                   <th>Vence</th>
                   <th>Estado</th>
                   <th>Código</th>
+                  {isOwner && <th />}
                 </tr>
               </thead>
               <tbody>
                 {members.map((m) => (
-                  <tr key={m.id}>
-                    <td>{m.fullName}</td>
-                    <td>{m.document}</td>
-                    <td>{m.planName ?? '—'}</td>
-                    <td>{dateLabel(m.expiresOn)}</td>
-                    <td>
-                      <LightBadge status={m.status} /> <small className="muted">{m.statusLabel}</small>
-                    </td>
-                    <td>
-                      <code>{m.checkinCode}</code>
-                    </td>
-                  </tr>
+                  <Fragment key={m.id}>
+                    <tr>
+                      <td>{m.fullName}</td>
+                      <td>{m.document}</td>
+                      <td>{m.planName ?? '—'}</td>
+                      <td>{dateLabel(m.expiresOn)}</td>
+                      <td>
+                        <LightBadge status={m.status} /> <small className="muted">{m.statusLabel}</small>
+                      </td>
+                      <td>
+                        <code>{m.checkinCode}</code>
+                      </td>
+                      {isOwner && (
+                        <td className="num">
+                          <Button variant="secondary" onClick={() => setAdjusting(adjusting === m.id ? null : m.id)}>
+                            Ajustar vencimiento
+                          </Button>
+                        </td>
+                      )}
+                    </tr>
+                    {isOwner && adjusting === m.id && (
+                      <tr>
+                        <td colSpan={7}>
+                          <AdjustExpiryForm
+                            memberId={m.id}
+                            memberName={m.fullName}
+                            currentExpiry={m.expiresOn}
+                            onCancel={() => setAdjusting(null)}
+                            onDone={() => {
+                              setAdjusting(null);
+                              void load();
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 62/96 escenarios.**
+**Cobertura: 69/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -88,17 +88,17 @@
 | E07 | ✅ | socio sin correo o falla del servicio de correo: el cobro se guarda y se avisa sin bloquear | `server/src/modules/payments/payments.test.ts` |
 | E08 | ✅ | el semáforo pasa a Verde al instante y la vigencia cierra a las 23:59:59 hora local | `server/src/modules/payments/payments.test.ts` |
 
-## HU-06 · GYM-16 · Corrección y Anulación Exclusiva de Pagos (0/7)
+## HU-06 · GYM-16 · Corrección y Anulación Exclusiva de Pagos (7/7)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
-| E07 | ❌ | sin cobertura | |
+| E01 | ✅ | anulación con motivo: el pago queda Anulado (sin borrarse), fuera de los totales y con auditoría inmutable | `server/src/modules/payments/anulaciones.test.ts` |
+| E02 | ✅ | al anular, la vigencia y el semáforo vuelven a lo que había antes de ese pago | `server/src/modules/payments/anulaciones.test.ts` |
+| E03 | ✅ | ajuste manual de vencimiento: audita antes/después/motivo/usuario y no toca la caja | `server/src/modules/payments/anulaciones.test.ts` |
+| E04 | ✅ | el motivo es obligatorio y descriptivo (mín. 10 caracteres) en anulaciones y ajustes | `server/src/modules/payments/anulaciones.test.ts` |
+| E05 | ✅ | la recepción no ve los botones de anular | `client/src/modules/payments/PaymentHistoryPage.test.tsx` |
+| E06 | ✅ | un pago anulado se distingue y muestra quién, cuándo y por qué, sin opción de volver a anular | `client/src/modules/payments/PaymentHistoryPage.test.tsx` |
+| E07 | ✅ | regla LIFO: no se puede anular un pago antiguo si hay pagos posteriores | `server/src/modules/payments/anulaciones.test.ts` |
 
 ## HU-07 · GYM-17 · Reporte Filtrable de Ingresos (0/8)
 
