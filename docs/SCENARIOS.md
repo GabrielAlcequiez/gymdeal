@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 77/96 escenarios.**
+**Cobertura: 85/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -113,18 +113,18 @@
 | E07 | ✅ | los pagos anulados no se suman al total del reporte | `server/src/modules/reports/reports.test.ts` |
 | E08 | ✅ | el total general es la suma de los subtotales de efectivo y transferencia | `server/src/modules/reports/reports.test.ts` |
 
-## HU-08 · GYM-19 · Declaración de Cierre de Turno (0/8)
+## HU-08 · GYM-19 · Declaración de Cierre de Turno (8/8)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
-| E07 | ❌ | sin cobertura | |
-| E08 | ❌ | sin cobertura | |
+| E01 | ✅ | cierre cuadrado: diferencia $0, estado Cuadrado y se bloquean nuevos movimientos del turno | `server/src/modules/cashup/cashup.test.ts` |
+| E02 | ✅ | faltante de efectivo: diferencia negativa, nota guardada y alerta solo para el dueño | `server/src/modules/cashup/cashup.test.ts` |
+| E03 | ✅ | sobrante de efectivo: diferencia positiva visible solo para el dueño | `server/src/modules/cashup/cashup.test.ts` |
+| E04 | ✅ | turno sin cobros en efectivo: se puede cerrar declarando $0 | `server/src/modules/cashup/cashup.test.ts` |
+| E05 | ✅ | el efectivo esperado ignora transferencias y pagos anulados | `server/src/modules/cashup/cashup.test.ts` |
+| E06 | ✅ | la recepción solo ve fecha, hora y monto declarado de sus cierres, sin lo calculado ni la diferencia | `server/src/modules/cashup/cashup.test.ts` |
+| E07 | ✅ | monto vacío o negativo: no cierra y pide un monto mayor o igual a cero | `server/src/modules/cashup/cashup.test.ts` |
+| E08 | ✅ | no se puede cerrar dos veces el mismo turno | `server/src/modules/cashup/cashup.test.ts` |
 
 ## HU-09 · GYM-15 · Validación de Acceso Exprés con Semáforo (8/8)
 

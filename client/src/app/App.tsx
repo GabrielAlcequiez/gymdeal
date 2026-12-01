@@ -9,6 +9,7 @@ import { shiftsModule } from '../modules/shifts/index.tsx';
 import { paymentsModule } from '../modules/payments/index.tsx';
 import { checkinModule } from '../modules/checkin/index.tsx';
 import { reportsModule } from '../modules/reports/index.tsx';
+import { cashupModule } from '../modules/cashup/index.tsx';
 
 /**
  * Módulos del cliente, en orden. Cada rama de historia agrega el suyo aquí;
@@ -22,6 +23,7 @@ const modules: ClientModule[] = [
   paymentsModule,
   checkinModule,
   reportsModule,
+  cashupModule,
 ];
 
 function Home() {

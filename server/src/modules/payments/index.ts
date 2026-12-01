@@ -33,7 +33,7 @@ export function createPaymentsModule(ctx: AppContext, auth: Auth, d: PaymentsDep
     adjust: d.memberships.api.adjust,
     events: d.memberships.api.events,
   });
-  return { router: createPaymentsRouter(svc, auth), api: { listPayments: svc.list, income: svc.income } };
+  return { router: createPaymentsRouter(svc, auth), api: { listPayments: svc.list, income: svc.income, cashForShift: svc.cashForShift } };
 }
 
 export type PaymentsModule = ReturnType<typeof createPaymentsModule>;
