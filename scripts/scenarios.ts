@@ -30,12 +30,16 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 const found = new Map<string, { title: string; file: string }>();
-const re = /\b(?:test|it)\(\s*(['"`])(HU-(\d{2}) E(\d{2})[^'"`]*)\1/g;
+// Título hasta el final de la línea (puede contener comillas de otro tipo); se recorta en el cierre.
+const re = /\b(?:test|it)\(\s*(['"`])(HU-(\d{2}) E(\d{2}))([^\n]*)/g;
 for (const file of [...walk(join(root, 'server/src')), ...walk(join(root, 'client/src'))]) {
   const src = readFileSync(file, 'utf8');
   for (const m of src.matchAll(re)) {
     const key = `HU-${m[3]} E${m[4]}`;
-    found.set(key, { title: m[2].slice(key.length).trim(), file: relative(root, file).replaceAll('\\', '/') });
+    const rest = m[5];
+    const close = rest.lastIndexOf(`${m[1]},`);
+    const title = (close >= 0 ? rest.slice(0, close) : rest).trim();
+    found.set(key, { title, file: relative(root, file).replaceAll('\\', '/') });
   }
 }
 

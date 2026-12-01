@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 54/96 escenarios.**
+**Cobertura: 62/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -126,18 +126,18 @@
 | E07 | ❌ | sin cobertura | |
 | E08 | ❌ | sin cobertura | |
 
-## HU-09 · GYM-15 · Validación de Acceso Exprés con Semáforo (0/8)
+## HU-09 · GYM-15 · Validación de Acceso Exprés con Semáforo (8/8)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
-| E07 | ❌ | sin cobertura | |
-| E08 | ❌ | sin cobertura | |
+| E01 | ✅ | estado Verde: acceso en menos de 1 segundo con nombre, vencimiento y asistencia registrada | `server/src/modules/checkin/checkin.test.ts` |
+| E02 | ✅ | estado Amarillo (1 a 3 días): avisa cuántos días faltan, permite el acceso y lo registra | `server/src/modules/checkin/checkin.test.ts` |
+| E03 | ✅ | Amarillo el día exacto del vencimiento: "vence hoy", último acceso vigente | `server/src/modules/checkin/checkin.test.ts` |
+| E04 | ✅ | estado Rojo (vencida): muestra los días de atraso, bloquea y ofrece cobrar | `server/src/modules/checkin/checkin.test.ts` |
+| E05 | ✅ | Rojo para un socio registrado sin pagos previos: "Sin membresía activa" | `server/src/modules/checkin/checkin.test.ts` |
+| E06 | ✅ | socio inexistente: mensaje claro y el campo se limpia automáticamente | `client/src/modules/checkin/CheckinPage.test.tsx` |
+| E07 | ✅ | con el campo vacío o solo espacios no consulta nada y mantiene el foco | `client/src/modules/checkin/CheckinPage.test.tsx` |
+| E08 | ✅ | lecturas seguidas del mismo socio no duplican la asistencia | `server/src/modules/checkin/checkin.test.ts` |
 
 ## HU-10 · GYM-18 · Panel de Métricas Clave (KPIs) (0/6)
 

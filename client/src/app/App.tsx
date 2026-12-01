@@ -7,12 +7,13 @@ import { plansModule } from '../modules/plans/index.tsx';
 import { membersModule } from '../modules/members/index.tsx';
 import { shiftsModule } from '../modules/shifts/index.tsx';
 import { paymentsModule } from '../modules/payments/index.tsx';
+import { checkinModule } from '../modules/checkin/index.tsx';
 
 /**
  * Módulos del cliente, en orden. Cada rama de historia agrega el suyo aquí;
  * el resto de la app no cambia.
  */
-const modules: ClientModule[] = [identityModule, plansModule, membersModule, shiftsModule, paymentsModule];
+const modules: ClientModule[] = [identityModule, plansModule, membersModule, shiftsModule, paymentsModule, checkinModule];
 
 function Home() {
   const { me } = useAuth();
