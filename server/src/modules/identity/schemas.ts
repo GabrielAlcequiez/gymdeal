@@ -26,7 +26,23 @@ export const registerSchema = z.object({
   password: passwordField,
 });
 
-export const loginSchema = z.object({
+export const createReceptionistSchema = z.object({
+  name: required('El nombre es obligatorio'),
+  email: emailField,
+  temporaryPassword: z
+    .string({ error: 'La contraseña temporal es obligatoria' })
+    .min(1, 'La contraseña temporal es obligatoria')
+    .refine((p) => passwordIssues(p).length === 0, {
+      message: 'La contraseña debe tener mínimo 8 caracteres, una letra mayúscula y un número',
+    }),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string({ error: 'La contraseña actual es obligatoria' }).min(1, 'La contraseña actual es obligatoria'),
+  newPassword: passwordField,
+});
+
+export const loginSchema =z.object({
   email: z.string({ error: 'El correo es obligatorio' }).trim().min(1, 'El correo es obligatorio'),
   password: z.string({ error: 'La contraseña es obligatoria' }).min(1, 'La contraseña es obligatoria'),
 });

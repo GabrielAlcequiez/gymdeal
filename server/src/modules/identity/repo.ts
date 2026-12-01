@@ -1,4 +1,4 @@
-import { get, run } from '../../shared/db/index.ts';
+import { all, get, run } from '../../shared/db/index.ts';
 import type { Db } from '../../shared/db/index.ts';
 import type { Role } from '../../shared/auth/index.ts';
 
@@ -72,7 +72,38 @@ export const findUserByEmail = (db: Db, email: string) =>
 
 export const findUserById = (db: Db, id: number) => get<UserRow>(db, 'SELECT * FROM users WHERE id = ?', id);
 
-export const markEmailVerified = (db: Db, userId: number) =>
+export const listUsersByGym = (db: Db, gymId: number) =>
+  all<UserRow>(
+    db,
+    `SELECT * FROM users WHERE gym_id = ?
+     ORDER BY CASE role WHEN 'OWNER' THEN 0 ELSE 1 END, name COLLATE NOCASE`,
+    gymId,
+  );
+
+/** Busca un usuario SOLO dentro del gimnasio indicado (aislamiento). */
+export const findUserInGym = (db: Db, gymId: number, userId: number) =>
+  get<UserRow>(db, 'SELECT * FROM users WHERE id = ? AND gym_id = ?', userId, gymId);
+
+export const countActiveReceptionists = (db: Db, gymId: number): number =>
+  get<{ n: number }>(
+    db,
+    "SELECT COUNT(*) AS n FROM users WHERE gym_id = ? AND role = 'RECEPCION' AND active = 1",
+    gymId,
+  )!.n;
+
+export const setUserActive = (db: Db, userId: number, active: boolean) =>
+  run(db, 'UPDATE users SET active = ? WHERE id = ?', active ? 1 : 0, userId);
+
+export const updatePassword = (db: Db, userId: number, passwordHash: string, mustChange: boolean) =>
+  run(
+    db,
+    'UPDATE users SET password_hash = ?, must_change_password = ? WHERE id = ?',
+    passwordHash,
+    mustChange ? 1 : 0,
+    userId,
+  );
+
+export const markEmailVerified =(db: Db, userId: number) =>
   run(db, 'UPDATE users SET email_verified = 1 WHERE id = ?', userId);
 
 export const insertVerification = (db: Db, userId: number, tokenHash: string, expiresAt: string, createdAt: string) =>

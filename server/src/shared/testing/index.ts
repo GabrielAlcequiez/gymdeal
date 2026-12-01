@@ -77,6 +77,42 @@ export async function registerOwner(t: TestApp, over: RegisterInput = {}): Promi
   return login(t, input.email, input.password);
 }
 
+let staffSeq = 0;
+
+/** El dueño crea una cuenta de recepción (queda con contraseña temporal pendiente de cambio). */
+export async function createReceptionist(
+  t: TestApp,
+  owner: Account,
+  over: { name?: string; email?: string; temporaryPassword?: string } = {},
+) {
+  staffSeq += 1;
+  const body = {
+    name: `Recepcionista ${staffSeq}`,
+    email: `recep${staffSeq}@gym.com`,
+    temporaryPassword: 'Temporal123',
+    ...over,
+  };
+  const res = await t.http().post('/api/users').set(owner.auth).send(body).expect(201);
+  return { ...body, id: res.body.id as number };
+}
+
+/** Crea una recepcionista, cambia su contraseña temporal y la deja con sesión lista para operar. */
+export async function registerReceptionist(
+  t: TestApp,
+  owner: Account,
+  over: { name?: string; email?: string; temporaryPassword?: string } = {},
+): Promise<Account> {
+  const r = await createReceptionist(t, owner, over);
+  const first = await login(t, r.email, r.temporaryPassword);
+  await t
+    .http()
+    .post('/api/auth/change-password')
+    .set(first.auth)
+    .send({ currentPassword: r.temporaryPassword, newPassword: VALID_PASSWORD })
+    .expect(200);
+  return login(t, r.email, VALID_PASSWORD);
+}
+
 export async function login(t: TestApp, email: string, password: string): Promise<Account> {
   const res = await t.http().post('/api/auth/login').send({ email, password }).expect(200);
   const { token, me } = res.body;
