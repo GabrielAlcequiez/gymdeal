@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 31/96 escenarios.**
+**Cobertura: 44/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -57,23 +57,23 @@
 | E12 | ✅ | aislamiento: un dueño no ve ni modifica planes de otro gimnasio | `server/src/modules/plans/plans.test.ts` |
 | E13 | ✅ | ante caída de red al guardar no pierde lo escrito y permite reintentar | `client/src/modules/plans/PlansPage.test.tsx` |
 
-## HU-04 · GYM-13 · Registro y Consulta Rápida de Socios (0/13)
+## HU-04 · GYM-13 · Registro y Consulta Rápida de Socios (13/13)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
-| E07 | ❌ | sin cobertura | |
-| E08 | ❌ | sin cobertura | |
-| E09 | ❌ | sin cobertura | |
-| E10 | ❌ | sin cobertura | |
-| E11 | ❌ | sin cobertura | |
-| E12 | ❌ | sin cobertura | |
-| E13 | ❌ | sin cobertura | |
+| E01 | ✅ | alta de socio: guarda, genera código único de check-in y queda Sin Membresía | `server/src/modules/members/members.test.ts` |
+| E02 | ✅ | duplicado en el mismo gimnasio: impide el alta y muestra el perfil existente | `server/src/modules/members/members.test.ts` |
+| E03 | ✅ | búsqueda rápida por nombre, documento o código y filtro por estado | `server/src/modules/members/members.test.ts` |
+| E04 | ✅ | campos obligatorios vacíos: no guarda y señala cada campo | `server/src/modules/members/members.test.ts` |
+| E05 | ✅ | formato de correo inválido | `server/src/modules/members/members.test.ts` |
+| E06 | ✅ | formato de teléfono inválido | `server/src/modules/members/members.test.ts` |
+| E07 | ✅ | búsqueda sin resultados muestra el mensaje y un acceso directo para registrar | `client/src/modules/members/MembersPage.test.tsx` |
+| E08 | ✅ | duplicado con distinto formato de documento | `server/src/modules/members/members.test.ts` |
+| E09 | ✅ | búsqueda tolerante a mayúsculas, acentos y espacios | `server/src/modules/members/members.test.ts` |
+| E10 | ✅ | si falla el guardado no deja datos perdidos y permite reintentar | `client/src/modules/members/MembersPage.test.tsx` |
+| E11 | ✅ | el mismo documento en otro gimnasio crea un socio independiente | `server/src/modules/members/members.test.ts` |
+| E12 | ✅ | aislamiento de datos entre gimnasios | `server/src/modules/members/members.test.ts` |
+| E13 | ✅ | si el código generado ya existe, genera otro automáticamente sin error | `server/src/modules/members/members.test.ts` |
 
 ## HU-05 · GYM-14 · Registro de Pagos y Actualización Automática de Vigencia (0/8)
 

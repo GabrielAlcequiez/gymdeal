@@ -9,4 +9,6 @@ export interface AppContext {
   clock: Clock;
   mailer: Mailer;
   config: Config;
+  /** Aleatoriedad inyectable (0 ≤ n < 1); los tests la reemplazan para forzar casos. */
+  rng: () => number;
 }
