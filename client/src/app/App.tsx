@@ -5,12 +5,14 @@ import { Button, Card } from '../shared/ui.tsx';
 import { identityModule } from '../modules/identity/index.tsx';
 import { plansModule } from '../modules/plans/index.tsx';
 import { membersModule } from '../modules/members/index.tsx';
+import { shiftsModule } from '../modules/shifts/index.tsx';
+import { paymentsModule } from '../modules/payments/index.tsx';
 
 /**
  * Módulos del cliente, en orden. Cada rama de historia agrega el suyo aquí;
  * el resto de la app no cambia.
  */
-const modules: ClientModule[] = [identityModule, plansModule, membersModule];
+const modules: ClientModule[] = [identityModule, plansModule, membersModule, shiftsModule, paymentsModule];
 
 function Home() {
   const { me } = useAuth();
