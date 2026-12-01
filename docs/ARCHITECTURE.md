@@ -74,6 +74,14 @@ shared/    api.ts (fetch + ApiError), auth.tsx (contexto + RequireAuth), ui.tsx,
 modules/   mismos nombres que el servidor: pages/, components/
 ```
 
+## Diseño visual
+- **Tokens ADS** (`client/src/shared/tokens.css`): colores, espaciado, radios y tipografía del Atlassian Design System, en claro y oscuro. `styles.css` solo usa esas variables `--ds-*` (no hay colores ni medidas sueltas).
+- **Tema:** `shared/theme.ts` aplica `data-theme` al `<html>` antes del primer render (preferencia guardada o la del sistema) y el botón de la barra lo alterna.
+- **Componentes** (`shared/ui.tsx`) conservan sus nombres de clase: botones, campos, mensajes de sección, lozenges del semáforo, tablas y tarjetas de métricas.
+- **Gráficos** (`modules/dashboard/charts.tsx`): SVG sin librerías. Barra segmentada de socios por semáforo y columnas de ventas de 7 días, con leyenda, tooltip por columna, descripción para lector de pantalla y vista en tabla. Colores `--ds-chart-*`; el texto nunca va sobre el color de la marca.
+- **Semáforo:** Verde/Amarillo/Rojo usan los colores de estado reservados del sistema y siempre llevan texto, no solo color.
+- Datos de los gráficos: `GET /api/dashboard` devuelve `cards` y `charts` (`statusCounts`, `salesByDay`).
+
 ## Pruebas y trazabilidad
 - Servidor: `node:test` + `supertest`; Cliente: Vitest + Testing Library.
 - Cada escenario de Jira es un test cuyo nombre empieza por `HU-XX EYY`.

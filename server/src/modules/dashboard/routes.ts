@@ -16,7 +16,7 @@ export function createDashboardRouter(svc: DashboardService, auth: Auth): Router
   const owner = [auth.requireAuth, auth.requireRole('OWNER')];
 
   router.get('/dashboard', ...owner, (_req, res) => {
-    res.json({ cards: svc.cards(getSession(res).gymId) });
+    res.json(svc.overview(getSession(res).gymId));
   });
 
   router.get('/dashboard/portfolio', ...owner, (req, res) => {

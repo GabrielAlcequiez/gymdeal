@@ -1,5 +1,5 @@
 import type { AppContext } from '../../shared/context.ts';
-import { dayEndUtc, dayStartUtc, monthStart, nextMonthStart } from '../../shared/time/clock.ts';
+import { addDays, dayEndUtc, dayStartUtc, localDate, monthStart, nextMonthStart } from '../../shared/time/clock.ts';
 import type { MemberView } from '../members/index.ts';
 import type { PaymentView } from '../payments/index.ts';
 
@@ -24,6 +24,18 @@ export interface DashboardCards {
   totalMembers: number;
 }
 
+export interface DashboardOverview {
+  cards: DashboardCards;
+  charts: {
+    /** Socios por color del semáforo (Verde + Amarillo + Rojo = total). */
+    statusCounts: Record<Light, number>;
+    /** Ventas válidas de los últimos 7 días (hora local), más antiguo primero. */
+    salesByDay: Array<{ date: string; cents: number }>;
+  };
+}
+
+const SALES_DAYS = 7;
+
 export interface PortfolioRow {
   id: number;
   fullName: string;
@@ -41,17 +53,41 @@ export function createDashboardService(ctx: AppContext, deps: DashboardDeps) {
   const { clock } = ctx;
 
   function cards(gymId: number): DashboardCards {
+    return overview(gymId).cards;
+  }
+
+  /** Tarjetas + datos de las dos gráficas (semáforo y ventas de los últimos 7 días). */
+  function overview(gymId: number): DashboardOverview {
     const members = deps.searchMembers(gymId, undefined, undefined);
     const today = clock.today();
     const sales = deps
       .income(gymId, { fromUtc: dayStartUtc(monthStart(today)), toUtc: dayStartUtc(nextMonthStart(today)) })
       .reduce((sum, p) => sum + p.amountCents, 0);
+
+    // ventas por día local, hoy incluido; los días sin cobros valen 0
+    const days = Array.from({ length: SALES_DAYS }, (_, i) => addDays(today, i - (SALES_DAYS - 1)));
+    const byDay = new Map(days.map((d) => [d, 0]));
+    for (const p of deps.income(gymId, { fromUtc: dayStartUtc(days[0]), toUtc: dayEndUtc(today) })) {
+      const day = localDate(new Date(p.createdAt));
+      byDay.set(day, (byDay.get(day) ?? 0) + p.amountCents);
+    }
+
     return {
-      activeMembers: members.filter((m) => m.status !== 'ROJO').length,
-      overdueMembers: members.filter((m) => m.status === 'ROJO').length,
-      monthSalesCents: sales,
-      todayCheckins: deps.countAllowedCheckins(gymId, dayStartUtc(today), dayEndUtc(today)),
-      totalMembers: members.length,
+      cards: {
+        activeMembers: members.filter((m) => m.status !== 'ROJO').length,
+        overdueMembers: members.filter((m) => m.status === 'ROJO').length,
+        monthSalesCents: sales,
+        todayCheckins: deps.countAllowedCheckins(gymId, dayStartUtc(today), dayEndUtc(today)),
+        totalMembers: members.length,
+      },
+      charts: {
+        statusCounts: {
+          VERDE: members.filter((m) => m.status === 'VERDE').length,
+          AMARILLO: members.filter((m) => m.status === 'AMARILLO').length,
+          ROJO: members.filter((m) => m.status === 'ROJO').length,
+        },
+        salesByDay: days.map((date) => ({ date, cents: byDay.get(date) ?? 0 })),
+      },
     };
   }
 
@@ -80,7 +116,7 @@ export function createDashboardService(ctx: AppContext, deps: DashboardDeps) {
     return rows.sort((a, b) => order[a.status] - order[b.status] || rank(a) - rank(b) || a.fullName.localeCompare(b.fullName, 'es'));
   }
 
-  return { cards, portfolio };
+  return { cards, overview, portfolio };
 }
 
 export type DashboardService = ReturnType<typeof createDashboardService>;

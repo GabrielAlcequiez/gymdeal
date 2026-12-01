@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './app/App.tsx';
 import { AuthProvider } from './shared/auth.tsx';
 import './shared/styles.css';
+import { applyTheme, preferredTheme } from './shared/theme.ts';
+
+applyTheme(preferredTheme()); // antes del primer render: evita el parpadeo de tema
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -154,6 +154,35 @@ test('HU-10 E06 gimnasio recién registrado: todo en cero y listado vacío, sin 
   assert.deepEqual(await portfolio(t, owner), []);
 });
 
+test('dashboard: datos de las gráficas (semáforo y ventas de los últimos 7 días, hora local, sin anulados)', async () => {
+  const { t, owner, rec, plan, today } = await setup();
+  const m = await memberMix(t, rec, today);
+  const overview = async () => (await t.http().get('/api/dashboard').set(owner.auth).expect(200)).body.charts;
+
+  const first = await overview();
+  assert.deepEqual(first.statusCounts, { VERDE: 1, AMARILLO: 1, ROJO: 2 });
+  assert.equal(first.salesByDay.length, 7);
+  assert.equal(first.salesByDay.at(-1).date, today); // el último día es hoy
+  assert.equal(first.salesByDay[0].date, addDays(today, -6));
+  assert.ok(first.salesByDay.every((d: { cents: number }) => d.cents === 0));
+
+  t.clock.set('2026-11-30T15:00:00.000Z'); // hace 2 días
+  const old = await pay(t, rec, { memberId: m.nuevo.id, planId: plan.id });
+  t.clock.set('2026-12-02T03:30:00.000Z'); // 23:30 del 1 de diciembre en RD: cuenta como el 1, no el 2
+  await pay(t, rec, { memberId: m.rojo.id, planId: plan.id });
+  t.clock.set('2026-12-02T14:00:00.000Z');
+  const voided = await pay(t, rec, { memberId: m.amarillo.id, planId: plan.id });
+  await t.http().post(`/api/payments/${voided.payment.id}/void`).set(owner.auth).send({ reason: 'Duplicado por error de digitación' }).expect(200);
+  assert.ok(old.payment.id);
+
+  const charts = await overview();
+  const byDate = Object.fromEntries(charts.salesByDay.map((d: { date: string; cents: number }) => [d.date, d.cents]));
+  assert.equal(byDate['2026-11-30'], 150000);
+  assert.equal(byDate['2026-12-01'], 150000);
+  assert.equal(byDate['2026-12-02'], 0); // el pago anulado no suma
+  assert.deepEqual(charts.statusCounts, { VERDE: 3, AMARILLO: 1, ROJO: 0 });
+});
+
 test('dashboard: solo el dueño y solo datos de su gimnasio', async () => {
   const { t, owner, rec, today } = await setup();
   await memberMix(t, rec, today);

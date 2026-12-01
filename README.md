@@ -26,6 +26,12 @@ Contraseña de todas: `Demo1234`. Los datos son **relativos a hoy**: siempre hay
 
 > Los correos (verificación, comprobantes) no salen a Internet: se leen en **Bandeja dev** (`/dev/bandeja`).
 
+| Tema claro | Tema oscuro |
+|---|---|
+| ![Dashboard en tema claro](docs/screenshots/dashboard-claro.png) | ![Dashboard en tema oscuro](docs/screenshots/dashboard-oscuro.png) |
+
+El botón de la barra superior alterna el tema; por defecto sigue al del sistema operativo.
+
 ## Stack
 
 | Capa | Tecnología |
@@ -34,7 +40,8 @@ Contraseña de todas: `Demo1234`. Los datos son **relativos a hoy**: siempre hay
 | API | Express 5, TypeScript, validación con Zod 4 |
 | Base de datos | SQLite con `node:sqlite` (incluido en Node; no requiere instalar ni compilar nada) |
 | Autenticación | JWT + bcryptjs; la sesión se revalida contra la BD en cada petición |
-| Web | React 19, React Router 7, Vite 8, TypeScript, CSS propio (PWA instalable con manifest) |
+| Web | React 19, React Router 7, Vite 8, TypeScript (PWA instalable con manifest) |
+| Diseño | Tokens del Atlassian Design System (claro y oscuro), CSS propio sin valores sueltos, gráficos en SVG accesibles |
 | Pruebas | `node:test` + supertest (API) · Vitest + Testing Library (interfaz) |
 | Calidad | ESLint (con reglas de límites entre módulos) · `tsc` estricto |
 | Monorepo | npm workspaces: `server/` y `client/` |
