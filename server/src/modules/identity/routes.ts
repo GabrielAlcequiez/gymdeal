@@ -5,7 +5,14 @@ import { notFound } from '../../shared/errors/index.ts';
 import { parse } from '../../shared/http/validate.ts';
 import type { AppContext } from '../../shared/context.ts';
 import type { IdentityService } from './service.ts';
-import { loginSchema, registerSchema, resendSchema, verifySchema } from './schemas.ts';
+import {
+  changePasswordSchema,
+  createReceptionistSchema,
+  loginSchema,
+  registerSchema,
+  resendSchema,
+  verifySchema,
+} from './schemas.ts';
 
 export function createIdentityRouter(ctx: AppContext, svc: IdentityService, auth: Auth): Router {
   const router = Router();
@@ -37,6 +44,32 @@ export function createIdentityRouter(ctx: AppContext, svc: IdentityService, auth
 
   router.get('/auth/me', auth.requireAuthAllowPasswordChange, (_req, res) => {
     res.json(svc.getMe(getSession(res).userId));
+  });
+
+  router.post('/auth/change-password', auth.requireAuthAllowPasswordChange, (req, res) => {
+    const { currentPassword, newPassword } = parse(changePasswordSchema, req.body);
+    svc.changePassword(getSession(res).userId, currentPassword, newPassword);
+    res.json({ message: 'Contraseña actualizada.' });
+  });
+
+  // Gestión de cuentas del gimnasio: solo el dueño.
+  const owner = [auth.requireAuth, auth.requireRole('OWNER')];
+
+  router.get('/users', ...owner, (_req, res) => {
+    res.json({ users: svc.listStaff(getSession(res).gymId) });
+  });
+
+  router.post('/users', ...owner, (req, res) => {
+    const input = parse(createReceptionistSchema, req.body);
+    res.status(201).json(svc.createReceptionist(getSession(res).gymId, input));
+  });
+
+  router.post('/users/:id/deactivate', ...owner, (req, res) => {
+    res.json(svc.setStaffActive(getSession(res), Number(req.params.id), false));
+  });
+
+  router.post('/users/:id/activate', ...owner, (req, res) => {
+    res.json(svc.setStaffActive(getSession(res), Number(req.params.id), true));
   });
 
   // Perfil del gimnasio propio. Cualquier otro id responde 404 (aislamiento).

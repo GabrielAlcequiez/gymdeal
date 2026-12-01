@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { tx } from '../../shared/db/index.ts';
-import { AppError, notFound, unauthorized } from '../../shared/errors/index.ts';
+import { AppError, notFound, unauthorized, validationError } from '../../shared/errors/index.ts';
 import { normalizeEmail } from '../../shared/normalize/index.ts';
 import type { AppContext } from '../../shared/context.ts';
 import type { SessionRecord } from '../../shared/auth/index.ts';
@@ -117,6 +117,80 @@ export function createIdentityService(ctx: AppContext) {
     return { userId: user.id, gymId: user.gym_id, role: user.role, name: user.name };
   }
 
+  const staffView = (u: repo.UserRow) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    active: Boolean(u.active),
+    mustChangePassword: Boolean(u.must_change_password),
+    createdAt: u.created_at,
+  });
+
+  /** El límite de cuentas de recepción activas depende del plan del SaaS (gyms.max_receptionists). */
+  function assertReceptionistCapacity(gymId: number) {
+    const gym = repo.findGym(db, gymId)!;
+    if (repo.countActiveReceptionists(db, gymId) >= gym.max_receptionists) {
+      throw new AppError(
+        409,
+        'PLAN_LIMIT_REACHED',
+        `Tu plan permite hasta ${gym.max_receptionists} cuentas de recepción activas. Desactiva una cuenta o mejora tu plan.`,
+        { extra: { limit: gym.max_receptionists } },
+      );
+    }
+  }
+
+  function createReceptionist(gymId: number, input: { name: string; email: string; temporaryPassword: string }) {
+    const email = normalizeEmail(input.email);
+    if (repo.findUserByEmail(db, email)) throw emailInUse();
+    assertReceptionistCapacity(gymId);
+    const passwordHash = bcrypt.hashSync(input.temporaryPassword, config.bcryptRounds);
+    const id = repo.insertUser(db, {
+      gymId,
+      email,
+      name: input.name.trim(),
+      phone: null,
+      passwordHash,
+      role: 'RECEPCION',
+      emailVerified: true, // la cuenta la crea el dueño: no requiere verificación por correo
+      mustChangePassword: true, // la contraseña temporal debe cambiarse en el primer ingreso
+      createdAt: clock.now().toISOString(),
+    });
+    return staffView(repo.findUserInGym(db, gymId, id)!);
+  }
+
+  const listStaff = (gymId: number) => repo.listUsersByGym(db, gymId).map(staffView);
+
+  /** Desactiva/reactiva (nunca elimina: el historial conserva el nombre). */
+  function setStaffActive(session: { userId: number; gymId: number }, targetId: number, active: boolean) {
+    const target = repo.findUserInGym(db, session.gymId, targetId);
+    if (!target) throw notFound('Usuario no encontrado');
+    if (!active) {
+      if (target.id === session.userId || target.role === 'OWNER') {
+        throw new AppError(
+          409,
+          'CANNOT_DEACTIVATE_OWNER',
+          'No puedes desactivar la cuenta del dueño: el gimnasio no puede quedar sin administrador.',
+        );
+      }
+    } else if (!target.active) {
+      assertReceptionistCapacity(session.gymId);
+    }
+    repo.setUserActive(db, target.id, active);
+    return staffView(repo.findUserInGym(db, session.gymId, target.id)!);
+  }
+
+  function changePassword(userId: number, currentPassword: string, newPassword: string) {
+    const user = repo.findUserById(db, userId)!;
+    if (!bcrypt.compareSync(currentPassword, user.password_hash)) {
+      throw validationError({ currentPassword: 'La contraseña actual es incorrecta' });
+    }
+    if (currentPassword === newPassword) {
+      throw validationError({ newPassword: 'La nueva contraseña debe ser distinta a la actual' });
+    }
+    repo.updatePassword(db, userId, bcrypt.hashSync(newPassword, config.bcryptRounds), false);
+  }
+
   function getMe(userId: number): Me {
     const user = repo.findUserById(db, userId);
     if (!user) throw unauthorized();
@@ -152,7 +226,19 @@ export function createIdentityService(ctx: AppContext) {
     return { id: g.id, name: g.name, maxReceptionists: g.max_receptionists, createdAt: g.created_at };
   }
 
-  return { register, verify, resendVerification, login, getMe, loadSession, getGym };
+  return {
+    register,
+    verify,
+    resendVerification,
+    login,
+    getMe,
+    loadSession,
+    getGym,
+    createReceptionist,
+    listStaff,
+    setStaffActive,
+    changePassword,
+  };
 }
 
 export type IdentityService = ReturnType<typeof createIdentityService>;
