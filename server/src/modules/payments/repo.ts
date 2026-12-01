@@ -44,6 +44,16 @@ export const listPayments = (db: Db, gymId: number, memberId: number | undefined
     limit,
   );
 
+/** Efectivo VÁLIDO cobrado en un turno (transferencias y pagos anulados no cuentan). */
+export const cashTotalForShift = (db: Db, gymId: number, shiftId: number): number =>
+  get<{ s: number }>(
+    db,
+    `SELECT COALESCE(SUM(amount_cents), 0) AS s FROM payments
+     WHERE gym_id = ? AND shift_id = ? AND method = 'EFECTIVO' AND status = 'ACTIVO'`,
+    gymId,
+    shiftId,
+  )!.s;
+
 export interface IncomeFilters {
   /** Instante UTC inclusivo / exclusivo; null = sin límite. */
   fromUtc: string | null;

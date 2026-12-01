@@ -211,7 +211,9 @@ export function createPaymentsService(ctx: AppContext, deps: PaymentsDeps) {
   /** Pagos válidos filtrados (para reportes). Los anulados quedan fuera. */
   const income = (gymId: number, f: repo.IncomeFilters): PaymentView[] => repo.queryIncome(db, gymId, f).map(paymentView);
 
-  return { create, list, voidPayment, adjustExpiry, membershipEvents, income };
+  const cashForShift = (gymId: number, shiftId: number): number => repo.cashTotalForShift(db, gymId, shiftId);
+
+  return { create, list, voidPayment, adjustExpiry, membershipEvents, income, cashForShift };
 }
 
 export type PaymentsService = ReturnType<typeof createPaymentsService>;
