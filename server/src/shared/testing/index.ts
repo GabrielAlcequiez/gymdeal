@@ -135,6 +135,50 @@ export async function createPlan(
   return res.body as PlanView;
 }
 
+let memberSeq = 0;
+
+export interface MemberViewT {
+  id: number;
+  fullName: string;
+  document: string;
+  checkinCode: string;
+  status: 'VERDE' | 'AMARILLO' | 'ROJO';
+  statusLabel: string;
+  expiresOn: string | null;
+  daysLeft: number | null;
+  daysOverdue: number | null;
+  planName: string | null;
+}
+
+/** Registra un socio por HTTP con datos válidos únicos (documento 001-NNNNNNN-N). */
+export async function createMember(
+  t: TestApp,
+  who: Account,
+  over: { fullName?: string; document?: string; email?: string; phone?: string } = {},
+): Promise<MemberViewT> {
+  memberSeq += 1;
+  const n = String(memberSeq).padStart(7, '0');
+  const body = {
+    fullName: `Socio ${memberSeq}`,
+    document: `001-${n}-1`,
+    email: `socio${memberSeq}@mail.com`,
+    phone: '809-555-0000',
+    ...over,
+  };
+  const res = await t.http().post('/api/members').set(who.auth).send(body).expect(201);
+  return res.body as MemberViewT;
+}
+
+/** Atajo de test: fija la fecha de vencimiento de un socio sin pasar por un pago. */
+export function setMembershipExpiry(t: TestApp, gymId: number, memberId: number, expiresOn: string | null): void {
+  t.ctx.db
+    .prepare(
+      `INSERT INTO memberships (member_id, gym_id, expires_on, updated_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT (member_id) DO UPDATE SET expires_on = excluded.expires_on`,
+    )
+    .run(memberId, gymId, expiresOn, t.clock.now().toISOString());
+}
+
 export async function login(t: TestApp, email: string, password: string): Promise<Account> {
   const res = await t.http().post('/api/auth/login').send({ email, password }).expect(200);
   const { token, me } = res.body;
