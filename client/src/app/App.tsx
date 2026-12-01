@@ -3,12 +3,13 @@ import { useAuth } from '../shared/auth.tsx';
 import type { ClientModule, NavItem } from '../shared/module.ts';
 import { Button, Card } from '../shared/ui.tsx';
 import { identityModule } from '../modules/identity/index.tsx';
+import { plansModule } from '../modules/plans/index.tsx';
 
 /**
  * Módulos del cliente, en orden. Cada rama de historia agrega el suyo aquí;
  * el resto de la app no cambia.
  */
-const modules: ClientModule[] = [identityModule];
+const modules: ClientModule[] = [identityModule, plansModule];
 
 function Home() {
   const { me } = useAuth();

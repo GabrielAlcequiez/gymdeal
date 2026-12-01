@@ -113,6 +113,28 @@ export async function registerReceptionist(
   return login(t, r.email, VALID_PASSWORD);
 }
 
+let planSeq = 0;
+
+export interface PlanView {
+  id: number;
+  name: string;
+  durationDays: number;
+  priceCents: number;
+  active: boolean;
+}
+
+/** El dueño crea un plan (precio en DOP). Por defecto: mensual de RD$1,500. */
+export async function createPlan(
+  t: TestApp,
+  owner: Account,
+  over: { name?: string; durationDays?: number | string; priceDop?: number | string } = {},
+): Promise<PlanView> {
+  planSeq += 1;
+  const body = { name: `Plan ${planSeq}`, durationDays: 30, priceDop: 1500, ...over };
+  const res = await t.http().post('/api/plans').set(owner.auth).send(body).expect(201);
+  return res.body as PlanView;
+}
+
 export async function login(t: TestApp, email: string, password: string): Promise<Account> {
   const res = await t.http().post('/api/auth/login').send({ email, password }).expect(200);
   const { token, me } = res.body;

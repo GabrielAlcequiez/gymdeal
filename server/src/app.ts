@@ -13,6 +13,7 @@ import { errorHandler, notFound } from './shared/errors/index.ts';
 import type { AppContext } from './shared/context.ts';
 import { fileURLToPath } from 'node:url';
 import { createIdentityModule, migrations as identityMigrations } from './modules/identity/index.ts';
+import { createPlansModule, migrations as plansMigrations } from './modules/plans/index.ts';
 
 export interface CreateAppOptions {
   db?: Db;
@@ -39,11 +40,13 @@ export function createApp(opts: CreateAppOptions = {}): App {
 
   // --- módulos, en orden de dependencia (se agregan en cada rama de historia) ---
   const identity = createIdentityModule(ctx);
+  const plans = createPlansModule(ctx, identity.auth);
 
   // Migraciones: primero el kernel, luego cada módulo en el mismo orden.
   const migrations: MigrationSource[] = [
     { module: 'shared', dir: fileURLToPath(new URL('./shared/migrations', import.meta.url)) },
     identityMigrations,
+    plansMigrations,
   ];
   runMigrations(db, migrations);
 
@@ -64,6 +67,7 @@ export function createApp(opts: CreateAppOptions = {}): App {
   }
 
   app.use('/api', identity.router);
+  app.use('/api', plans.router);
 
   app.use('/api', (_req, _res, next) => next(notFound('Ruta no encontrada', 'ROUTE_NOT_FOUND')));
   app.use(errorHandler);
