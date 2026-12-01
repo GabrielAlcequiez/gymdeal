@@ -20,10 +20,11 @@ export function Button({
   loading,
   children,
   disabled,
+  className,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' | 'ghost'; loading?: boolean }) {
   return (
-    <button className={`btn btn-${variant}`} disabled={disabled || loading} {...rest}>
+    <button className={`btn btn-${variant}${className ? ` ${className}` : ''}`} disabled={disabled || loading} {...rest}>
       {loading ? 'Procesando…' : children}
     </button>
   );

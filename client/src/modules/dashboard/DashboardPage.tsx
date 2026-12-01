@@ -3,6 +3,8 @@ import { api } from '../../shared/api.ts';
 import { dateLabel, money } from '../../shared/format.ts';
 import { Card, Empty, ErrorAlert, Field, LightBadge, Select } from '../../shared/ui.tsx';
 import type { Light } from '../../shared/ui.tsx';
+import { SalesChart, StatusBar } from './charts.tsx';
+import type { DayTotal } from './charts.tsx';
 
 interface Cards {
   activeMembers: number;
@@ -10,6 +12,10 @@ interface Cards {
   monthSalesCents: number;
   todayCheckins: number;
   totalMembers: number;
+}
+interface Overview {
+  cards: Cards;
+  charts?: { statusCounts: Record<Light, number>; salesByDay: DayTotal[] };
 }
 interface Row {
   id: number;
@@ -23,9 +29,12 @@ interface Row {
 
 const REFRESH_MS = 15_000;
 
-/** Panel ejecutivo del dueño: KPIs "en vivo" y cartera de socios filtrable. */
+const Value = ({ children }: { children: React.ReactNode | undefined }) =>
+  children === undefined ? <span className="skeleton" aria-label="Cargando" /> : <>{children}</>;
+
+/** Panel ejecutivo del dueño: KPIs "en vivo", dos gráficos y la cartera de socios filtrable. */
 export function DashboardPage() {
-  const [cards, setCards] = useState<Cards | null>(null);
+  const [data, setData] = useState<Overview | null>(null);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [status, setStatus] = useState('');
   const [q, setQ] = useState('');
@@ -34,11 +43,11 @@ export function DashboardPage() {
   const load = useCallback(async () => {
     try {
       setError(null);
-      const [c, p] = await Promise.all([
-        api<{ cards: Cards }>('/dashboard'),
+      const [o, p] = await Promise.all([
+        api<Overview>('/dashboard'),
         api<{ members: Row[] }>('/dashboard/portfolio', { query: { status, q } }),
       ]);
-      setCards(c.cards);
+      setData(o);
       setRows(p.members);
     } catch (e) {
       setError(e);
@@ -58,38 +67,63 @@ export function DashboardPage() {
     };
   }, [load, q]);
 
+  const cards = data?.cards;
   return (
     <div className="stack">
+      <div>
+        <h1>Resumen del gimnasio</h1>
+        <p className="muted">Se actualiza cada 15 segundos.</p>
+      </div>
       <ErrorAlert error={error} />
+
       <div className="grid grid-4">
         <button type="button" className="kpi" onClick={() => setStatus('')} aria-label="Socios activos">
           <div className="kpi-label">Socios activos</div>
-          <div className="kpi-value">{cards?.activeMembers ?? 0}</div>
-          <small className="muted">Verde + Amarillo</small>
-        </button>
-        <button type="button" className="kpi" onClick={() => setStatus('ROJO')} aria-label="Membresías vencidas / morosos">
-          <div className="kpi-label">Membresías vencidas / morosos</div>
-          <div className="kpi-value" style={{ color: 'var(--red)' }}>
-            {cards?.overdueMembers ?? 0}
+          <div className="kpi-value">
+            <Value>{cards?.activeMembers}</Value>
           </div>
-          <small className="muted">Ver listado en Rojo</small>
+          <div className="kpi-hint">Verde + Amarillo</div>
+        </button>
+        <button type="button" className="kpi kpi-danger" onClick={() => setStatus('ROJO')} aria-label="Membresías vencidas / morosos">
+          <div className="kpi-label">Membresías vencidas / morosos</div>
+          <div className="kpi-value">
+            <Value>{cards?.overdueMembers}</Value>
+          </div>
+          <div className="kpi-hint">Ver listado en Rojo</div>
         </button>
         <div className="kpi">
           <div className="kpi-label">Ventas del mes</div>
-          <div className="kpi-value">{money(cards?.monthSalesCents ?? 0)}</div>
+          <div className="kpi-value">
+            <Value>{cards && money(cards.monthSalesCents)}</Value>
+          </div>
+          <div className="kpi-hint">Solo pagos válidos</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Check-ins del día</div>
-          <div className="kpi-value">{cards?.todayCheckins ?? 0}</div>
+          <div className="kpi-value">
+            <Value>{cards?.todayCheckins}</Value>
+          </div>
+          <div className="kpi-hint">Accesos permitidos</div>
         </div>
       </div>
 
+      {data?.charts && (
+        <div className="grid grid-2">
+          <Card title="Estado de los socios">
+            <StatusBar counts={data.charts.statusCounts} />
+          </Card>
+          <Card title="Ventas de los últimos 7 días">
+            <SalesChart days={data.charts.salesByDay} />
+          </Card>
+        </div>
+      )}
+
       <Card title="Cartera de socios">
-        <div className="row" style={{ alignItems: 'flex-end', marginBottom: '0.75rem' }}>
-          <div style={{ flex: 1, minWidth: 220 }}>
+        <div className="row" style={{ alignItems: 'flex-end' }}>
+          <div style={{ flex: 1, minWidth: '14rem' }}>
             <Field label="Buscar" name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre o documento" />
           </div>
-          <div style={{ minWidth: 180 }}>
+          <div style={{ minWidth: '11rem' }}>
             <Select label="Estado" name="status" value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">Todos</option>
               <option value="VERDE">Verde</option>

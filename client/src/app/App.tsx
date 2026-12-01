@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { Link, Navigate, NavLink, useRoutes } from 'react-router-dom';
 import { useAuth } from '../shared/auth.tsx';
+import { currentTheme, toggleTheme } from '../shared/theme.ts';
+import type { Theme } from '../shared/theme.ts';
 import type { ClientModule, NavItem } from '../shared/module.ts';
 import { Button, Card } from '../shared/ui.tsx';
 import { identityModule } from '../modules/identity/index.tsx';
@@ -59,6 +62,39 @@ function visible(item: NavItem, role: 'OWNER' | 'RECEPCION' | undefined): boolea
   return who === 'user' || who === role;
 }
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join('');
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(currentTheme);
+  const next = theme === 'dark' ? 'claro' : 'oscuro';
+  return (
+    <Button
+      variant="ghost"
+      className="icon-btn"
+      aria-label={`Cambiar a tema ${next}`}
+      title={`Tema ${next}`}
+      onClick={() => setTheme(toggleTheme())}
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+        {theme === 'dark' ? (
+          <>
+            <circle cx="8" cy="8" r="3" />
+            <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3m10 0h1.5M3.4 3.4l1 1m7.2 7.2 1 1m0-9.2-1 1m-7.2 7.2-1 1" />
+          </>
+        ) : (
+          <path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" />
+        )}
+      </svg>
+    </Button>
+  );
+}
+
 export function App() {
   const { me, signOut } = useAuth();
   const items = modules.flatMap((m) => m.nav ?? []).filter((i) => visible(i, me?.role));
@@ -71,6 +107,11 @@ export function App() {
     <div className="shell">
       <header className="topbar">
         <NavLink to="/" className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+              <path d="M2.5 6v4M5 4.5v7M11 4.5v7M13.5 6v4M5 8h6" />
+            </svg>
+          </span>
           GymDeal
         </NavLink>
         <nav aria-label="Principal">
@@ -80,16 +121,25 @@ export function App() {
             </NavLink>
           ))}
         </nav>
-        {me && (
-          <div className="row who">
-            <span>
-              {me.name} · {me.role === 'OWNER' ? 'Dueño' : 'Recepción'} · {me.gymName}
-            </span>
-            <Button variant="ghost" onClick={signOut} style={{ color: '#fff' }}>
-              Salir
-            </Button>
-          </div>
-        )}
+        <div className="who">
+          <ThemeToggle />
+          {me && (
+            <>
+              <span className="avatar" aria-hidden="true">
+                {initials(me.name)}
+              </span>
+              <span className="who-text">
+                <strong>{me.name}</strong>
+                <small>
+                  {me.role === 'OWNER' ? 'Dueño' : 'Recepción'} · {me.gymName}
+                </small>
+              </span>
+              <Button variant="secondary" onClick={signOut}>
+                Salir
+              </Button>
+            </>
+          )}
+        </div>
       </header>
       <main>{routes}</main>
     </div>
