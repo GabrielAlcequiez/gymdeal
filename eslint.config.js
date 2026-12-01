@@ -26,7 +26,8 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['../*/*', '!../*/index.ts'],
+              // ../otro/archivo.ts prohibido; ../otro/index.ts y ../../shared/... permitidos
+              regex: '^\\.\\./(?!\\.)[^/]+/(?!index\\.tsx?$).+',
               message: 'Importa otros módulos solo por su index.ts (API pública).',
             },
           ],
@@ -52,7 +53,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['../*/*', '!../*/index.ts', '!../*/index.tsx'],
+              regex: '^\\.\\./(?!\\.)[^/]+/(?!index\\.tsx?$).+',
               message: 'Importa otros módulos solo por su index.',
             },
           ],

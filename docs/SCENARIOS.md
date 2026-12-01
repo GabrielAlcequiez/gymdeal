@@ -1,25 +1,25 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 0/96 escenarios.**
+**Cobertura: 12/96 escenarios.**
 
 
-## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (0/12)
+## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
-| E07 | ❌ | sin cobertura | |
-| E08 | ❌ | sin cobertura | |
-| E09 | ❌ | sin cobertura | |
-| E10 | ❌ | sin cobertura | |
-| E11 | ❌ | sin cobertura | |
-| E12 | ❌ | sin cobertura | |
+| E01 | ✅ | registro exitoso: crea tenant, rol Dueño y permite iniciar sesión tras confirmar el correo | `server/src/modules/identity/registro.test.ts` |
+| E02 | ✅ | bloqueo por correo duplicado | `server/src/modules/identity/registro.test.ts` |
+| E03 | ✅ | correo con mayúsculas o espacios se normaliza y se detecta como duplicado | `server/src/modules/identity/registro.test.ts` |
+| E04 | ✅ | campos obligatorios vacíos: no crea la cuenta y señala cada campo | `server/src/modules/identity/registro.test.ts` |
+| E05 | ✅ | formato de correo o teléfono inválido | `server/src/modules/identity/registro.test.ts` |
+| E06 | ✅ | contraseña débil: muestra los requisitos de la política | `server/src/modules/identity/registro.test.ts` |
+| E07 | ✅ | inicio de sesión con cuenta sin confirmar ofrece reenviar el enlace | `server/src/modules/identity/registro.test.ts` |
+| E08 | ✅ | enlace vencido (24 h) o ya usado no activa la cuenta y ofrece reenviar | `server/src/modules/identity/registro.test.ts` |
+| E09 | ✅ | reenvío del correo: nuevo enlace válido 24 h e invalida el anterior | `server/src/modules/identity/registro.test.ts` |
+| E10 | ✅ | credenciales incorrectas: mensaje genérico que no revela si el correo existe | `server/src/modules/identity/registro.test.ts` |
+| E11 | ✅ | nombre de gimnasio repetido crea un tenant independiente | `server/src/modules/identity/registro.test.ts` |
+| E12 | ✅ | aislamiento de datos entre gimnasios | `server/src/modules/identity/registro.test.ts` |
 
 ## HU-02 · GYM-11 · Gestión de Cuentas de Recepción y Restricción de Permisos (0/13)
 

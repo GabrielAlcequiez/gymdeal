@@ -12,6 +12,8 @@ export interface Config {
   appUrl: string;
   /** Expone utilidades solo de desarrollo (bandeja de correos, login rápido). */
   devTools: boolean;
+  /** Costo de bcrypt (bajo en tests para que sean rápidos). */
+  bcryptRounds: number;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -24,5 +26,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     mailFail: env.MAIL_FAIL === '1',
     appUrl: env.APP_URL ?? 'http://localhost:5173',
     devTools: nodeEnv !== 'production',
+    bcryptRounds: Number(env.BCRYPT_ROUNDS ?? 10),
   };
 }

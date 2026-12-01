@@ -14,7 +14,7 @@ export const TEST_NOW = '2026-12-02T14:00:00.000Z';
 export function createTestApp(opts: CreateAppOptions & { now?: string } = {}) {
   const clock = opts.clock ?? fixedClock(opts.now ?? TEST_NOW);
   const db = opts.db ?? openDb(':memory:');
-  const { app, ctx } = createApp({ ...opts, db, clock });
+  const { app, ctx } = createApp({ ...opts, db, clock, config: { bcryptRounds: 4, ...opts.config } });
   const testClock = clock as ReturnType<typeof fixedClock>;
   return {
     app,
@@ -25,3 +25,68 @@ export function createTestApp(opts: CreateAppOptions & { now?: string } = {}) {
 }
 
 export type TestApp = ReturnType<typeof createTestApp>;
+
+export const VALID_PASSWORD = 'Segura123';
+
+let seq = 0;
+
+export interface RegisterInput {
+  gymName?: string;
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  password?: string;
+}
+
+/** Datos válidos de registro; cada llamada genera un correo distinto. */
+export function ownerInput(over: RegisterInput = {}) {
+  seq += 1;
+  return {
+    gymName: `Gym ${seq}`,
+    fullName: `Dueño ${seq}`,
+    email: `dueno${seq}@gym.com`,
+    phone: '809-555-1234',
+    password: VALID_PASSWORD,
+    ...over,
+  };
+}
+
+/** Extrae el token del último correo de verificación enviado a `email`. */
+export function verificationToken(t: TestApp, email: string): string {
+  const mail = t.ctx.mailer.list({ to: email, kind: 'VERIFICACION', limit: 1 })[0];
+  const m = mail?.body.match(/token=([a-f0-9]+)/);
+  if (!m) throw new Error(`No hay correo de verificación para ${email}`);
+  return m[1];
+}
+
+export interface Account {
+  email: string;
+  password: string;
+  token: string;
+  userId: number;
+  gymId: number;
+  name: string;
+  auth: { Authorization: string };
+}
+
+/** Registra un dueño, confirma su correo e inicia sesión (flujo real por HTTP). */
+export async function registerOwner(t: TestApp, over: RegisterInput = {}): Promise<Account> {
+  const input = ownerInput(over);
+  await t.http().post('/api/auth/register').send(input).expect(201);
+  await t.http().post('/api/auth/verify').send({ token: verificationToken(t, input.email) }).expect(200);
+  return login(t, input.email, input.password);
+}
+
+export async function login(t: TestApp, email: string, password: string): Promise<Account> {
+  const res = await t.http().post('/api/auth/login').send({ email, password }).expect(200);
+  const { token, me } = res.body;
+  return {
+    email: me.email,
+    password,
+    token,
+    userId: me.userId,
+    gymId: me.gymId,
+    name: me.name,
+    auth: { Authorization: `Bearer ${token}` },
+  };
+}
