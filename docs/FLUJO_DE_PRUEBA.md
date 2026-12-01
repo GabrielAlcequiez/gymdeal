@@ -155,9 +155,9 @@ Ventana **RECEPCIÓN** → *Cobros*.
 | 7.6 | Mira *Últimos pagos de Ana* | 1 pago con tu nombre en "Cobró" |
 | 7.7 | Cobra a **Beto** `Quincena` por **Transferencia** | Aparece el campo **Referencia / banco** (máx. 50). Escribe `Popular 5521`. Vigencia = **hoy + 15** |
 | 7.8 | Cobra **otra vez a Ana** `Mensualidad General` en efectivo | Vigencia = **hoy + 60** (se **acumulan** los días, no se pierden) |
-| 7.9 | Cobra a **Carla** `Mensualidad General` en efectivo | Verde, vigencia hoy + 30 |
-| 7.10 | En un cobro nuevo, pulsa **Confirmar cobro** **dos veces rápido** | Se registra **un solo** cobro (el botón pasa a "Procesando…") |
-| 7.11 | Abre **Bandeja dev** | Hay un **COMPROBANTE** por cada cobro: monto, plan, método, referencia (el de Beto) y vigencia |
+| 7.9 | Cobra a **Carla** `Mensualidad General` en efectivo, pulsando **Confirmar cobro** **dos veces rápido** | Se registra **un solo** cobro (el botón pasa a "Procesando…"). Carla: Verde, vigencia hoy + 30 |
+| 7.10 | Verifica en *Historial* (DUEÑO) que Carla tiene **1** pago | Sin duplicados |
+| 7.11 | Abre **Bandeja dev** | Hay un **COMPROBANTE** por cada cobro (4 en total): monto, plan, método, referencia (el de Beto) y vigencia |
 | 7.12 | Ventana **DUEÑO** → *Planes*: cambia `Mensualidad General` a **1800** | En *Historial*, los pagos anteriores **siguen en RD$1,500.00** |
 | 7.13 | Desactiva `Mensualidad General` y mira *Cobros* en RECEPCIÓN | El plan ya no aparece para cobrar; el historial y la vigencia de Ana siguen intactos |
 | 7.14 | **Reactiva** `Mensualidad General` y déjalo en **1500** | Listo para el resto de la prueba |
