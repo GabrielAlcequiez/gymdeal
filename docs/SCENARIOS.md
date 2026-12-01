@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 44/96 escenarios.**
+**Cobertura: 54/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -39,13 +39,13 @@
 | E12 | ✅ | reactivación de recepcionista dentro del límite del plan | `server/src/modules/identity/recepcion.test.ts` |
 | E13 | ✅ | el dueño no puede desactivarse a sí mismo | `server/src/modules/identity/recepcion.test.ts` |
 
-## HU-03 · GYM-12 · Configuración de Planes de Membresía (11/13)
+## HU-03 · GYM-12 · Configuración de Planes de Membresía (13/13)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
 | E01 | ✅ | creación de plan exitosa: queda disponible de inmediato para recepción | `server/src/modules/plans/plans.test.ts` |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
+| E02 | ✅ | editar el precio de un plan no cambia los pagos anteriores, solo los nuevos | `server/src/modules/payments/payments.test.ts` |
+| E03 | ✅ | desactivar un plan lo quita del selector pero conserva historial y membresías vigentes | `server/src/modules/payments/payments.test.ts` |
 | E04 | ✅ | reactivación de un plan inactivo vuelve a mostrarse a recepción | `server/src/modules/plans/plans.test.ts` |
 | E05 | ✅ | campos obligatorios vacíos al guardar un plan | `server/src/modules/plans/plans.test.ts` |
 | E06 | ✅ | precio inválido: cero, negativo o no numérico | `server/src/modules/plans/plans.test.ts` |
@@ -75,18 +75,18 @@
 | E12 | ✅ | aislamiento de datos entre gimnasios | `server/src/modules/members/members.test.ts` |
 | E13 | ✅ | si el código generado ya existe, genera otro automáticamente sin error | `server/src/modules/members/members.test.ts` |
 
-## HU-05 · GYM-14 · Registro de Pagos y Actualización Automática de Vigencia (0/8)
+## HU-05 · GYM-14 · Registro de Pagos y Actualización Automática de Vigencia (8/8)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
-| E01 | ❌ | sin cobertura | |
-| E02 | ❌ | sin cobertura | |
-| E03 | ❌ | sin cobertura | |
-| E04 | ❌ | sin cobertura | |
-| E05 | ❌ | sin cobertura | |
-| E06 | ❌ | sin cobertura | |
-| E07 | ❌ | sin cobertura | |
-| E08 | ❌ | sin cobertura | |
+| E01 | ✅ | pago de socio nuevo o vencido: la vigencia se cuenta desde la fecha de pago y llega el comprobante | `server/src/modules/payments/payments.test.ts` |
+| E02 | ✅ | renovación anticipada: se acumulan los días sobre el vencimiento actual | `server/src/modules/payments/payments.test.ts` |
+| E03 | ✅ | el monto sale del plan, no del cliente, y el pago guarda una copia histórica | `server/src/modules/payments/payments.test.ts` |
+| E04 | ✅ | sin socio, plan activo o método: bloquea, señala los campos y no crea nada | `server/src/modules/payments/payments.test.ts` |
+| E05 | ✅ | transferencia: referencia (máx. 50) asociada al pago y al comprobante | `server/src/modules/payments/payments.test.ts` |
+| E06 | ✅ | idempotencia: reintentos con la misma clave no duplican el cobro ni suman días dos veces | `server/src/modules/payments/payments.test.ts` |
+| E07 | ✅ | socio sin correo o falla del servicio de correo: el cobro se guarda y se avisa sin bloquear | `server/src/modules/payments/payments.test.ts` |
+| E08 | ✅ | el semáforo pasa a Verde al instante y la vigencia cierra a las 23:59:59 hora local | `server/src/modules/payments/payments.test.ts` |
 
 ## HU-06 · GYM-16 · Corrección y Anulación Exclusiva de Pagos (0/7)
 

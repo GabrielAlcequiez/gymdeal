@@ -1,6 +1,6 @@
-import { all } from '../../shared/db/index.ts';
+import { all, get, run } from '../../shared/db/index.ts';
 import type { AppContext } from '../../shared/context.ts';
-import { diffDays } from '../../shared/time/clock.ts';
+import { addDays, diffDays } from '../../shared/time/clock.ts';
 
 export type Light = 'VERDE' | 'AMARILLO' | 'ROJO';
 
@@ -87,7 +87,63 @@ export function createMembershipsService(ctx: AppContext) {
     return statesFor(gymId, [memberId]).get(memberId)!;
   }
 
-  return { statusOf, statesFor, stateOf };
+  /**
+   * Extiende la vigencia por un pago.
+   *  - Membresía vencida o inexistente: cuenta desde hoy.
+   *  - Membresía vigente (incluye "vence hoy"): suma los días a su vencimiento actual,
+   *    sin perder los días restantes.
+   * NO abre transacción: el llamador (payments) la envuelve junto con el pago.
+   */
+  function extend(
+    gymId: number,
+    memberId: number,
+    p: { days: number; planId: number; planName: string; paymentId: number; userId: number; userName: string },
+  ): { expiresBefore: string | null; expiresAfter: string } {
+    const today = clock.today();
+    const now = clock.now().toISOString();
+    const row = get<{ expires_on: string | null }>(
+      db,
+      'SELECT expires_on FROM memberships WHERE member_id = ? AND gym_id = ?',
+      memberId,
+      gymId,
+    );
+    const before = row?.expires_on ?? null;
+    const base = before && before >= today ? before : today;
+    const after = addDays(base, p.days);
+    run(
+      db,
+      `INSERT INTO membership_events
+         (gym_id, member_id, type, payment_id, expires_before, expires_after, plan_id, plan_name, created_by, created_by_name, created_at)
+       VALUES (?, ?, 'PAYMENT', ?, ?, ?, ?, ?, ?, ?, ?)`,
+      gymId,
+      memberId,
+      p.paymentId,
+      before,
+      after,
+      p.planId,
+      p.planName,
+      p.userId,
+      p.userName,
+      now,
+    );
+    run(
+      db,
+      `INSERT INTO memberships (member_id, gym_id, expires_on, plan_id, plan_name, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (member_id) DO UPDATE SET
+         expires_on = excluded.expires_on, plan_id = excluded.plan_id,
+         plan_name = excluded.plan_name, updated_at = excluded.updated_at`,
+      memberId,
+      gymId,
+      after,
+      p.planId,
+      p.planName,
+      now,
+    );
+    return { expiresBefore: before, expiresAfter: after };
+  }
+
+  return { statusOf, statesFor, stateOf, extend };
 }
 
 export type MembershipsService = ReturnType<typeof createMembershipsService>;

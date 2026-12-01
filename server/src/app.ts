@@ -16,6 +16,8 @@ import { createIdentityModule, migrations as identityMigrations } from './module
 import { createPlansModule, migrations as plansMigrations } from './modules/plans/index.ts';
 import { createMembershipsModule, migrations as membershipsMigrations } from './modules/memberships/index.ts';
 import { createMembersModule, migrations as membersMigrations } from './modules/members/index.ts';
+import { createShiftsModule, migrations as shiftsMigrations } from './modules/shifts/index.ts';
+import { createPaymentsModule, migrations as paymentsMigrations } from './modules/payments/index.ts';
 
 export interface CreateAppOptions {
   db?: Db;
@@ -46,6 +48,8 @@ export function createApp(opts: CreateAppOptions = {}): App {
   const plans = createPlansModule(ctx, identity.auth);
   const memberships = createMembershipsModule(ctx);
   const members = createMembersModule(ctx, identity.auth, memberships);
+  const shifts = createShiftsModule(ctx, identity.auth);
+  const payments = createPaymentsModule(ctx, identity.auth, { identity, plans, members, memberships, shifts });
 
   // Migraciones: primero el kernel, luego cada módulo en el mismo orden.
   const migrations: MigrationSource[] = [
@@ -54,6 +58,8 @@ export function createApp(opts: CreateAppOptions = {}): App {
     plansMigrations,
     membersMigrations, // members antes que memberships: esta última referencia a members
     membershipsMigrations,
+    shiftsMigrations,
+    paymentsMigrations,
   ];
   runMigrations(db, migrations);
 
@@ -76,6 +82,8 @@ export function createApp(opts: CreateAppOptions = {}): App {
   app.use('/api', identity.router);
   app.use('/api', plans.router);
   app.use('/api', members.router);
+  app.use('/api', shifts.router);
+  app.use('/api', payments.router);
 
   app.use('/api', (_req, _res, next) => next(notFound('Ruta no encontrada', 'ROUTE_NOT_FOUND')));
   app.use(errorHandler);

@@ -179,6 +179,50 @@ export function setMembershipExpiry(t: TestApp, gymId: number, memberId: number,
     .run(memberId, gymId, expiresOn, t.clock.now().toISOString());
 }
 
+/** Inicia el turno del usuario (necesario para cobrar). */
+export async function openShift(t: TestApp, who: Account) {
+  const res = await t.http().post('/api/shifts/open').set(who.auth).expect(201);
+  return res.body as { id: number; userId: number; openedAt: string };
+}
+
+export interface PayResult {
+  payment: {
+    id: number;
+    amountCents: number;
+    planName: string;
+    method: string;
+    reference: string | null;
+    expiresBefore: string | null;
+    expiresAfter: string;
+    status: string;
+    shiftId: number;
+    createdByName: string;
+    receiptStatus: string;
+  };
+  membership: { status: 'VERDE' | 'AMARILLO' | 'ROJO'; expiresOn: string | null };
+  validUntil: string;
+  receipt: { status: string; error: string | null };
+  replay: boolean;
+}
+
+/** Registra un cobro por HTTP (requiere turno abierto). Devuelve la respuesta completa. */
+export async function pay(
+  t: TestApp,
+  who: Account,
+  body: { memberId: number; planId: number; method?: 'EFECTIVO' | 'TRANSFERENCIA'; reference?: string },
+  idempotencyKey?: string,
+): Promise<PayResult> {
+  const req = t.http().post('/api/payments').set(who.auth);
+  if (idempotencyKey) req.set('Idempotency-Key', idempotencyKey);
+  const res = await req.send({ method: 'EFECTIVO', ...body });
+  assertStatus(res.status, [200, 201], res.body);
+  return res.body as PayResult;
+}
+
+function assertStatus(status: number, ok: number[], body: unknown) {
+  if (!ok.includes(status)) throw new Error(`HTTP ${status}: ${JSON.stringify(body)}`);
+}
+
 export async function login(t: TestApp, email: string, password: string): Promise<Account> {
   const res = await t.http().post('/api/auth/login').send({ email, password }).expect(200);
   const { token, me } = res.body;
