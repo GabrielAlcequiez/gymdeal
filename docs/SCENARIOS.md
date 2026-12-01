@@ -1,7 +1,7 @@
 # Matriz de escenarios → pruebas
 
 > Generado por `npm run scenarios`. No editar a mano.
-**Cobertura: 91/96 escenarios.**
+**Cobertura: 96/96 escenarios.**
 
 
 ## HU-01 · GYM-10 · Registro Self-Service y Activación del Gimnasio (12/12)
@@ -21,21 +21,21 @@
 | E11 | ✅ | nombre de gimnasio repetido crea un tenant independiente | `server/src/modules/identity/registro.test.ts` |
 | E12 | ✅ | aislamiento de datos entre gimnasios | `server/src/modules/identity/registro.test.ts` |
 
-## HU-02 · GYM-11 · Gestión de Cuentas de Recepción y Restricción de Permisos (8/13)
+## HU-02 · GYM-11 · Gestión de Cuentas de Recepción y Restricción de Permisos (13/13)
 
 | # | Estado | Escenario | Prueba |
 |---|---|---|---|
 | E01 | ✅ | creación de recepcionista: inicia sesión únicamente dentro del gimnasio del dueño | `server/src/modules/identity/recepcion.test.ts` |
-| E02 | ❌ | sin cobertura | |
+| E02 | ✅ | la recepción no puede editar/anular pagos, cambiar vencimientos, precios ni eliminar socios (403 y datos intactos) | `server/src/rbac.integration.test.ts` |
 | E03 | ✅ | campos obligatorios vacíos al crear recepcionista | `server/src/modules/identity/recepcion.test.ts` |
 | E04 | ✅ | correo duplicado en este gimnasio o en cualquier otro | `server/src/modules/identity/recepcion.test.ts` |
 | E05 | ✅ | límite de cuentas de recepción según el plan: bloquea crear y reactivar | `server/src/modules/identity/recepcion.test.ts` |
 | E06 | ✅ | la contraseña temporal debe cambiarse antes de usar cualquier otra función | `server/src/modules/identity/recepcion.test.ts` |
-| E07 | ❌ | sin cobertura | |
-| E08 | ❌ | sin cobertura | |
-| E09 | ❌ | sin cobertura | |
+| E07 | ✅ | la recepción puede registrar socios, cobrar y validar check-in sin bloqueos de permisos | `server/src/rbac.integration.test.ts` |
+| E08 | ✅ | la recepción no accede a usuarios, dashboard, reporte de ingresos, planes ni diferencias de cierre (403) | `server/src/rbac.integration.test.ts` |
+| E09 | ✅ | la recepción no ve acciones prohibidas: ni menú de dueño, ni anular, ni ajustar vencimiento | `client/src/app/rbac-ui.test.tsx` |
 | E10 | ✅ | desactivar recepcionista: no inicia sesión y una sesión abierta es rechazada | `server/src/modules/identity/recepcion.test.ts` |
-| E11 | ❌ | sin cobertura | |
+| E11 | ✅ | los cobros de un recepcionista desactivado siguen apareciendo con su nombre en historial y reporte | `server/src/rbac.integration.test.ts` |
 | E12 | ✅ | reactivación de recepcionista dentro del límite del plan | `server/src/modules/identity/recepcion.test.ts` |
 | E13 | ✅ | el dueño no puede desactivarse a sí mismo | `server/src/modules/identity/recepcion.test.ts` |
 
